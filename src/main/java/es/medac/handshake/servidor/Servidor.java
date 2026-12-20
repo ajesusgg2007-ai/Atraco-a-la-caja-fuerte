@@ -14,7 +14,7 @@ import java.util.Collections;
  *
  * Argumentos (todos opcionales):
  *   1. puerto            (por defecto 5000)
- *   2. temática          (por defecto "Demo")
+ *   2. temática          (por defecto "CajaFuerte")
  *   3. duración en seg.  (por defecto 180)
  *   4. fichero de la BD  (por defecto podio.db)
  *
@@ -24,12 +24,12 @@ public class Servidor {
 
     /** Cambiad esta línea para usar vuestro juego en lugar del de ejemplo. */
     private static Juego crearJuego() {
-        return new JuegoDemo();
+        return new JuegoCajaFuerte();
     }
 
     public static void main(String[] args) throws Exception {
         int puerto = args.length > 0 ? Integer.parseInt(args[0]) : Protocolo.PUERTO_POR_DEFECTO;
-        String tematica = args.length > 1 ? args[1] : "Demo";
+        String tematica = args.length > 1 ? args[1] : "CajaFuerte";
         int duracion = args.length > 2 ? Integer.parseInt(args[2]) : 180;
         String bd = args.length > 3 ? args[3] : "podio.db";
 
