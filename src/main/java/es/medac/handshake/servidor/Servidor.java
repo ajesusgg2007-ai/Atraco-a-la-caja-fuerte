@@ -1,0 +1,75 @@
+package es.medac.handshake.servidor;
+
+import es.medac.handshake.comun.Protocolo;
+
+import java.io.IOException;
+import java.net.InetAddress;
+import java.net.NetworkInterface;
+import java.net.ServerSocket;
+import java.net.Socket;
+import java.util.Collections;
+
+/**
+ * Punto de entrada del servidor (el "árbitro" de la mesa).
+ *
+ * Argumentos (todos opcionales):
+ *   1. puerto            (por defecto 5000)
+ *   2. temática          (por defecto "Demo")
+ *   3. duración en seg.  (por defecto 180)
+ *   4. fichero de la BD  (por defecto podio.db)
+ *
+ * Ejemplo: java -cp handshake.jar es.medac.handshake.servidor.Servidor 5000 Cocina 240 podio.db
+ */
+public class Servidor {
+
+    /** Cambiad esta línea para usar vuestro juego en lugar del de ejemplo. */
+    private static Juego crearJuego() {
+        return new JuegoDemo();
+    }
+
+    public static void main(String[] args) throws Exception {
+        int puerto = args.length > 0 ? Integer.parseInt(args[0]) : Protocolo.PUERTO_POR_DEFECTO;
+        String tematica = args.length > 1 ? args[1] : "Demo";
+        int duracion = args.length > 2 ? Integer.parseInt(args[2]) : 180;
+        String bd = args.length > 3 ? args[3] : "podio.db";
+
+        Partida partida = new Partida(crearJuego(), tematica, duracion, new Podio(bd));
+
+        // La "banana": un hilo que avisa a la partida cada segundo
+        Thread temporizador = new Thread(() -> {
+            while (true) {
+                try {
+                    Thread.sleep(1000);
+                } catch (InterruptedException e) {
+                    return;
+                }
+                partida.tick();
+            }
+        }, "temporizador");
+        temporizador.setDaemon(true);
+        temporizador.start();
+
+        try (ServerSocket servidor = new ServerSocket(puerto)) {
+            System.out.println("[servidor] HANDSHAKE · temática '" + tematica + "' · " + duracion + " s · BD " + bd);
+            System.out.println("[servidor] Escuchando en el puerto " + puerto + ". IPs de este equipo:");
+            mostrarIps();
+            while (true) {
+                Socket socket = servidor.accept();
+                new ManejadorCliente(socket, partida).start();
+            }
+        }
+    }
+
+    private static void mostrarIps() throws IOException {
+        for (NetworkInterface ni : Collections.list(NetworkInterface.getNetworkInterfaces())) {
+            if (!ni.isUp() || ni.isLoopback()) {
+                continue;
+            }
+            for (InetAddress dir : Collections.list(ni.getInetAddresses())) {
+                if (dir.getAddress().length == 4) { // solo IPv4
+                    System.out.println("           " + dir.getHostAddress() + "  (" + ni.getDisplayName() + ")");
+                }
+            }
+        }
+    }
+}

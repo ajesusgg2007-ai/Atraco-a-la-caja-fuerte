@@ -1,0 +1,10 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="Partida local completa" type="CompoundRunConfigurationType">
+    <toRun name="1 Servidor" type="Application" />
+    <toRun name="2 Marcador" type="Application" />
+    <toRun name="3 Ciego" type="Application" />
+    <toRun name="4 Sordo" type="Application" />
+    <toRun name="5 Mudo" type="Application" />
+    <method v="2" />
+  </configuration>
+</component>

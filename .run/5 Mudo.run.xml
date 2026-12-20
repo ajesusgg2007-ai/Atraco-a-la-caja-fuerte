@@ -1,0 +1,11 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="5 Mudo" type="Application" factoryName="Application">
+    <option name="MAIN_CLASS_NAME" value="es.medac.handshake.cliente.ClienteMudo" />
+    <module name="handshake-base" />
+    <option name="PROGRAM_PARAMETERS" value="localhost 5000" />
+    <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$" />
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>
