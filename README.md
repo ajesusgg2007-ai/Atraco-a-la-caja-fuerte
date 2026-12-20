@@ -15,7 +15,7 @@ En TCP, una conexión no existe hasta que se completa el *three-way handshake* (
 
 ## 2. Temática: atraco a la caja fuerte
 
-Cada partida genera un **código secreto de 4 cifras (0–9)** y coloca el dial en una posición al azar. La dificultad es **asequible**: un solo dial de 10 números, el progreso nunca se pierde y girar no penaliza.
+Cada partida genera un **código secreto de 4 cifras (0–9)** (por defecto; se puede cambiar en *Ajustes*) y coloca el dial en una posición al azar. La dificultad es **asequible**: un solo dial de 10 números, el progreso nunca se pierde y girar no penaliza.
 
 | Rol | En la mesa | En el juego |
 | --- | --- | --- |
@@ -25,9 +25,21 @@ Cada partida genera un **código secreto de 4 cifras (0–9)** y coloca el dial 
 
 **Reglas**
 - Hay que meter las 4 cifras **en orden**.
-- Pulsar un número equivocado es un **error**: **−10 s** del reloj. Las cifras ya metidas se conservan.
+- Pulsar un número equivocado es un **error**: **−10 s** del reloj (por defecto). Las cifras ya metidas se conservan.
 - Con la 4.ª cifra correcta, **la caja se abre: victoria**. Si el reloj llega a 0, **derrota**.
 - Podio: los **5 mejores tiempos** (solo victorias). A igual tiempo, gana quien tenga **menos errores**.
+
+### Ajustes de partida (desde el Marcador)
+
+El botón **Ajustes…** del Marcador cambia, **entre partidas** y sin reiniciar el servidor:
+
+| Ajuste | Por defecto | Rango |
+| --- | --- | --- |
+| Duración | 180 s | 30–600 s |
+| Cifras del código | 4 | 3–6 |
+| Penalización por error | 10 s | 0–60 s |
+
+El servidor valida los valores y los aplica desde la siguiente partida. Durante una partida (o en pausa), *Ajustes* y *Vaciar podio* están bloqueados. **Fijad los ajustes antes de que empiece el Interciclo y pulsad *Vaciar podio*** para borrar las pruebas: si se cambian a mitad del día, los tiempos del podio dejan de ser comparables.
 
 ## 3. Reglas de mesa
 
@@ -67,7 +79,7 @@ java -cp target/handshake.jar es.medac.handshake.cliente.ClienteSordo     192.16
 java -cp target/handshake.jar es.medac.handshake.cliente.ClienteMudo      192.168.1.34 5000
 ```
 
-- Servidor: `puerto temática segundos ficheroBD`. Todos son opcionales; por defecto `5000 CajaFuerte 180 podio.db`.
+- Servidor: `puerto temática segundos ficheroBD`. Todos son opcionales; por defecto `5000 CajaFuerte 180 podio.db`. Los segundos son la duración inicial; luego se cambia desde *Ajustes* en el Marcador.
 - Clientes: `ipServidor puerto`. Por defecto `localhost 5000`.
 
 ## 5. Protocolo
@@ -92,8 +104,11 @@ TCP, mensajes de texto, **una línea por mensaje**: `TIPO datos`.
 | S → C | `END WIN\|LOSE <segundos>` | Todos | Fin y tiempo empleado |
 | S → C | `PODIUM pos;equipo;ciclo;seg;err\|…` | Marcador | Los 5 mejores tiempos |
 | C → S | `RESTART` | Marcador | Nueva partida (nuevo código) sin reiniciar el servidor |
+| C → S | `CONFIG <seg>;<cifras>;<penalización>` | Marcador | Cambia los ajustes (solo fuera de partida). Ej. `CONFIG 240;5;15` |
+| S → C | `CONFIG <seg>;<cifras>;<penalización>` | Marcador | Ajustes vigentes: al conectarse y tras cada cambio |
+| C → S | `CLEAR` | Marcador | Vacía el podio de la temática (solo fuera de partida); el servidor responde con `PODIUM` |
 
-**Asimetría impuesta por el servidor:** `Partida` solo envía `BOARD` al socket del Sordo y `GOAL` al del Mudo. El código no viaja nunca hacia el Sordo ni hacia el Ciego, y el dial nunca viaja hacia el Mudo. El servidor también rechaza `ACTION` si no viene del Ciego, y `START`/`RESTART` si no vienen del Marcador.
+**Asimetría impuesta por el servidor:** `Partida` solo envía `BOARD` al socket del Sordo y `GOAL` al del Mudo. El código no viaja nunca hacia el Sordo ni hacia el Ciego, y el dial nunca viaja hacia el Mudo. El servidor también rechaza `ACTION` si no viene del Ciego, y `START`/`RESTART`/`CONFIG`/`CLEAR` si no vienen del Marcador.
 
 ## 6. Diagrama de estados del servidor
 
@@ -139,13 +154,15 @@ CREATE TABLE resultados (
 );
 ```
 
+**Vaciar podio** (Marcador): borra, tras confirmar, todos los resultados de la temática. No se puede deshacer.
+
 **Al cierre del Interciclo:** en el Marcador, **Exportar podio (CSV)** y entregar el fichero al profesor.
 
 ## 9. Estructura del proyecto
 
 ```
 src/main/java/es/medac/handshake/
-├── comun/       Protocolo.java (mensajes) · Conexion.java (TCP de los clientes)
+├── comun/       Protocolo.java (mensajes) · Ajustes.java (duración, cifras, penalización) · Conexion.java (TCP de los clientes)
 ├── servidor/
 │   ├── Servidor.java           main: ServerSocket, temporizador, IPs
 │   ├── ManejadorCliente.java   Un hilo por cliente
@@ -183,4 +200,5 @@ src/test/java/.../JuegoCajaFuerteTest.java   Reglas del juego y asimetría
 - [ ] El tiempo se agota y la partida termina en derrota.
 - [ ] *Nueva partida* funciona sin reiniciar el servidor (y cambia el código).
 - [ ] El podio guarda los resultados y se exporta a CSV.
+- [ ] Ajustes definitivos fijados y podio vaciado antes de abrir la mesa.
 - [ ] Integrantes rellenados en la sección 1.
