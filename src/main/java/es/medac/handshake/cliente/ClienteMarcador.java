@@ -1,5 +1,6 @@
 package es.medac.handshake.cliente;
 
+import es.medac.handshake.comun.Ajustes;
 import es.medac.handshake.comun.Protocolo;
 import es.medac.handshake.comun.Protocolo.Rol;
 
@@ -11,6 +12,8 @@ import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
+import javax.swing.JSpinner;
+import javax.swing.SpinnerNumberModel;
 import javax.swing.JTable;
 import javax.swing.JTextField;
 import javax.swing.SwingConstants;
@@ -40,6 +43,9 @@ public class ClienteMarcador extends ClienteBase {
     private final JButton empezar = new JButton("Empezar partida");
     private final JButton nueva = new JButton("Nueva partida");
     private final JButton exportar = new JButton("Exportar podio (CSV)");
+    private final JButton botonAjustes = new JButton("Ajustes…");
+    private final JButton vaciar = new JButton("Vaciar podio");
+    private final JLabel resumenAjustes = new JLabel("", SwingConstants.CENTER);
     private final JLabel titulo = new JLabel("HANDSHAKE", SwingConstants.CENTER);
     private final JLabel estado = new JLabel("Estado: -", SwingConstants.CENTER);
     private final JLabel reloj = new JLabel("--:--", SwingConstants.CENTER);
@@ -50,6 +56,7 @@ public class ClienteMarcador extends ClienteBase {
         }
     };
     private String tematica = "CajaFuerte";
+    private Ajustes ajustes = Ajustes.POR_DEFECTO;
 
     public ClienteMarcador(String[] args) {
         super(Rol.MARCADOR, args);
@@ -63,7 +70,7 @@ public class ClienteMarcador extends ClienteBase {
         JLabel etiquetaEquipo = new JLabel("Equipo:");
         JLabel etiquetaCiclo = new JLabel("Ciclo:");
         for (java.awt.Component c : new java.awt.Component[]{etiquetaEquipo, equipo, etiquetaCiclo, ciclo,
-                empezar, nueva, exportar}) {
+                empezar, nueva, exportar, botonAjustes, vaciar, resumenAjustes}) {
             c.setFont(FUENTE_NORMAL);
         }
         formulario.add(etiquetaEquipo);
@@ -72,11 +79,14 @@ public class ClienteMarcador extends ClienteBase {
         formulario.add(ciclo);
         formulario.add(empezar);
         formulario.add(nueva);
+        formulario.add(botonAjustes);
 
-        JPanel textos = new JPanel(new GridLayout(3, 1));
+        JPanel textos = new JPanel(new GridLayout(4, 1));
         textos.add(titulo);
         textos.add(reloj);
         textos.add(estado);
+        textos.add(resumenAjustes);
+        pintarAjustes();
         JPanel cabecera = new JPanel(new BorderLayout());
         cabecera.add(textos, BorderLayout.CENTER);
         cabecera.add(formulario, BorderLayout.SOUTH);
@@ -90,6 +100,7 @@ public class ClienteMarcador extends ClienteBase {
         podio.setBorder(BorderFactory.createTitledBorder("Podio · 5 mejores tiempos"));
         podio.add(new JScrollPane(tabla), BorderLayout.CENTER);
         JPanel pie = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+        pie.add(vaciar);
         pie.add(exportar);
         podio.add(pie, BorderLayout.SOUTH);
         add(podio, BorderLayout.CENTER);
@@ -100,6 +111,8 @@ public class ClienteMarcador extends ClienteBase {
             equipo.setText("");
         });
         exportar.addActionListener(e -> exportarCsv());
+        botonAjustes.addActionListener(e -> pedirAjustes());
+        vaciar.addActionListener(e -> confirmarVaciado());
 
         setSize(1100, 750);
         setLocationRelativeTo(null);
@@ -116,6 +129,43 @@ public class ClienteMarcador extends ClienteBase {
         enviar(Protocolo.START + " " + nombre + ";" + c);
     }
 
+    /** Diálogo con los tres ajustes; el servidor los valida y responde con CONFIG o ERROR. */
+    private void pedirAjustes() {
+        JSpinner segundos = new JSpinner(new SpinnerNumberModel(ajustes.segundos(),
+                Ajustes.MIN_SEGUNDOS, Ajustes.MAX_SEGUNDOS, 10));
+        JSpinner cifras = new JSpinner(new SpinnerNumberModel(ajustes.cifras(),
+                Ajustes.MIN_CIFRAS, Ajustes.MAX_CIFRAS, 1));
+        JSpinner penalizacion = new JSpinner(new SpinnerNumberModel(ajustes.penalizacion(),
+                Ajustes.MIN_PENALIZACION, Ajustes.MAX_PENALIZACION, 5));
+        JPanel panel = new JPanel(new GridLayout(3, 2, 8, 8));
+        panel.add(new JLabel("Duración (segundos):"));
+        panel.add(segundos);
+        panel.add(new JLabel("Cifras del código:"));
+        panel.add(cifras);
+        panel.add(new JLabel("Penalización por error (s):"));
+        panel.add(penalizacion);
+        int opcion = JOptionPane.showConfirmDialog(this, panel, "Ajustes de partida",
+                JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+        if (opcion == JOptionPane.OK_OPTION) {
+            enviar(Protocolo.CONFIG + " " + segundos.getValue() + ";" + cifras.getValue() + ";"
+                    + penalizacion.getValue());
+        }
+    }
+
+    private void confirmarVaciado() {
+        int opcion = JOptionPane.showConfirmDialog(this,
+                "Se borrarán TODOS los resultados de la temática " + tematica + ".\nNo se puede deshacer. ¿Continuar?",
+                "Vaciar podio", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+        if (opcion == JOptionPane.YES_OPTION) {
+            enviar(Protocolo.CLEAR);
+        }
+    }
+
+    private void pintarAjustes() {
+        resumenAjustes.setText("Partida: " + Protocolo.formatoTiempo(ajustes.segundos()) + " · "
+                + ajustes.cifras() + " cifras · −" + ajustes.penalizacion() + " s por error");
+    }
+
     @Override
     protected void recibir(String tipo, String datos) {
         switch (tipo) {
@@ -126,6 +176,9 @@ public class ClienteMarcador extends ClienteBase {
             case Protocolo.STATE:
                 estado.setText("Estado: " + datos);
                 empezar.setEnabled("LISTOS".equals(datos));
+                boolean enCurso = "EN_JUEGO".equals(datos) || "PAUSA".equals(datos);
+                botonAjustes.setEnabled(!enCurso);
+                vaciar.setEnabled(!enCurso);
                 break;
             case Protocolo.WAIT:
                 mostrarEstado("Jugadores conectados: " + datos);
@@ -141,6 +194,14 @@ public class ClienteMarcador extends ClienteBase {
                 reloj.setForeground("WIN".equals(p[0]) ? new Color(0x2E9E5B) : Color.RED);
                 reloj.setText(("WIN".equals(p[0]) ? "¡VICTORIA! " : "DERROTA ")
                         + Protocolo.formatoTiempo(Integer.parseInt(p[1])));
+                break;
+            case Protocolo.CONFIG:
+                try {
+                    ajustes = Ajustes.desde(datos);
+                    pintarAjustes();
+                } catch (IllegalArgumentException ignorado) {
+                    // el servidor siempre envía ajustes válidos
+                }
                 break;
             case Protocolo.PODIUM:
                 pintarPodio(datos);
