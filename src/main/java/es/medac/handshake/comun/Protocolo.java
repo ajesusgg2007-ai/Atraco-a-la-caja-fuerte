@@ -24,6 +24,8 @@ public final class Protocolo {
     public static final String ACTION = "ACTION";     // ACTION <orden>          (solo CIEGO)
     public static final String START = "START";       // START <equipo>;<ciclo>  (solo MARCADOR)
     public static final String RESTART = "RESTART";   // RESTART                 (solo MARCADOR)
+    public static final String CLEAR = "CLEAR";       // CLEAR                   (solo MARCADOR) vacía el podio
+    public static final String CONFIG = "CONFIG";     // CONFIG <seg>;<cifras>;<penalización>  (MARCADOR <-> servidor)
 
     // ---- Servidor -> Cliente ----
     public static final String WELCOME = "WELCOME";   // WELCOME <ROL>

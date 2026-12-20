@@ -1,11 +1,13 @@
 package es.medac.handshake.servidor;
 
+import es.medac.handshake.comun.Ajustes;
+
 import java.util.Random;
 
 /**
  * Temática: ATRACO A LA CAJA FUERTE.
  *
- * La caja tiene un código secreto de {@link #LONGITUD} cifras (0-9) y un dial.
+ * La caja tiene un código secreto de N cifras (0-9, N según los Ajustes) y un dial.
  * El CIEGO gira el dial (LEFT/RIGHT) y pulsa (PRESS) el número que marca.
  * Pulsar el número correcto avanza una cifra; pulsar otro es un FALLO (el progreso se conserva).
  *
@@ -16,11 +18,11 @@ import java.util.Random;
  */
 public class JuegoCajaFuerte implements Juego {
 
-    public static final int LONGITUD = 4;
     private static final int NUMEROS_DIAL = 10;
 
     private final Random azar;
-    private final int[] codigo = new int[LONGITUD];
+    private int longitud = Ajustes.POR_DEFECTO.cifras();
+    private int[] codigo;
     private int dial;
     private int hechos;
     private String ultima;
@@ -36,8 +38,15 @@ public class JuegoCajaFuerte implements Juego {
     }
 
     @Override
+    public void ajustar(Ajustes ajustes) {
+        longitud = ajustes.cifras();
+        reiniciar();
+    }
+
+    @Override
     public void reiniciar() {
-        for (int i = 0; i < LONGITUD; i++) {
+        codigo = new int[longitud];
+        for (int i = 0; i < longitud; i++) {
             codigo[i] = azar.nextInt(NUMEROS_DIAL);
         }
         dial = azar.nextInt(NUMEROS_DIAL);
@@ -47,12 +56,12 @@ public class JuegoCajaFuerte implements Juego {
 
     @Override
     public String tablero() {
-        return dial + ";" + hechos + ";" + LONGITUD + ";" + ultima;
+        return dial + ";" + hechos + ";" + longitud + ";" + ultima;
     }
 
     @Override
     public String objetivo() {
-        StringBuilder sb = new StringBuilder(LONGITUD);
+        StringBuilder sb = new StringBuilder(longitud);
         for (int cifra : codigo) {
             sb.append(cifra);
         }
@@ -61,7 +70,7 @@ public class JuegoCajaFuerte implements Juego {
 
     @Override
     public Resultado aplicarAccion(String accion) {
-        if (hechos == LONGITUD) {
+        if (hechos == longitud) {
             return Resultado.NADA; // caja ya abierta
         }
         switch (accion.trim().toUpperCase()) {
@@ -87,6 +96,6 @@ public class JuegoCajaFuerte implements Juego {
         }
         ultima = "OK";
         hechos++;
-        return hechos == LONGITUD ? Resultado.VICTORIA : Resultado.ACIERTO;
+        return hechos == longitud ? Resultado.VICTORIA : Resultado.ACIERTO;
     }
 }

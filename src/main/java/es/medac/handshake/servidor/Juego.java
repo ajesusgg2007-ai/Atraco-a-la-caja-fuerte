@@ -1,5 +1,7 @@
 package es.medac.handshake.servidor;
 
+import es.medac.handshake.comun.Ajustes;
+
 /**
  * Lo que cambia de una temática a otra.
  *
@@ -19,6 +21,10 @@ public interface Juego {
         FALLO,
         /** Objetivo completado: fin de la partida. */
         VICTORIA
+    }
+
+    /** Aplica los ajustes del Marcador que afecten a la temática (p. ej. nº de cifras). */
+    default void ajustar(Ajustes ajustes) {
     }
 
     /** Prepara una partida nueva (nuevo objetivo, tablero limpio...). */
