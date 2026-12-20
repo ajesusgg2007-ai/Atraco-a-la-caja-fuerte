@@ -1,7 +1,6 @@
 # HANDSHAKE · Atraco a la caja fuerte
 
 > **Tres ladrones. Un dial. Cuatro cifras. Ninguno puede abrirla solo.**
-> Juego para el **Interciclo (23/12/2026)** de *Programación de Servicios y Procesos*, 2.º DAM · MEDAC / Davante Sevilla Este.
 
 En TCP, una conexión no existe hasta que se completa el *three-way handshake* (SYN → SYN-ACK → ACK). Aquí pasa lo mismo: la caja solo se abre si los tres jugadores se coordinan.
 
@@ -39,7 +38,7 @@ El botón **Ajustes…** del Marcador cambia, **entre partidas** y sin reiniciar
 | Cifras del código | 4 | 3–6 |
 | Penalización por error | 10 s | 0–60 s |
 
-El servidor valida los valores y los aplica desde la siguiente partida. Durante una partida (o en pausa), *Ajustes* y *Vaciar podio* están bloqueados. **Fijad los ajustes antes de que empiece el Interciclo y pulsad *Vaciar podio*** para borrar las pruebas: si se cambian a mitad del día, los tiempos del podio dejan de ser comparables.
+El servidor valida los valores y los aplica desde la siguiente partida. Durante una partida (o en pausa), *Ajustes* y *Vaciar podio* están bloqueados. **Fijad los ajustes antes de las partidas oficiales y pulsad *Vaciar podio*** para borrar las pruebas: si se cambian a mitad del día, los tiempos del podio dejan de ser comparables.
 
 ## 3. Reglas de mesa
 
@@ -156,7 +155,6 @@ CREATE TABLE resultados (
 
 **Vaciar podio** (Marcador): borra, tras confirmar, todos los resultados de la temática. No se puede deshacer.
 
-**Al cierre del Interciclo:** en el Marcador, **Exportar podio (CSV)** y entregar el fichero al profesor.
 
 ## 9. Estructura del proyecto
 
@@ -192,13 +190,3 @@ src/test/java/.../JuegoCajaFuerteTest.java   Reglas del juego y asimetría
 | «El rol X ya está ocupado» | Cada rol solo puede abrirse una vez. |
 | El Ciego no responde a las teclas | Haz clic en la ventana negra para darle el foco. |
 | IntelliJ marca en rojo el `import` de SQLite | *Reload All Maven Projects*. |
-
-## 11. Lista de comprobación antes del 23
-
-- [ ] Una partida completa en red con 3 ordenadores distintos.
-- [ ] El Mudo nunca ve el dial y el Sordo nunca ve el código.
-- [ ] El tiempo se agota y la partida termina en derrota.
-- [ ] *Nueva partida* funciona sin reiniciar el servidor (y cambia el código).
-- [ ] El podio guarda los resultados y se exporta a CSV.
-- [ ] Ajustes definitivos fijados y podio vaciado antes de abrir la mesa.
-- [ ] Integrantes rellenados en la sección 1.
