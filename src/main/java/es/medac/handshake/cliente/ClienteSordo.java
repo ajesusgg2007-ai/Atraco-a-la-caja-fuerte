@@ -12,14 +12,14 @@ import javax.swing.SwingUtilities;
 public class ClienteSordo extends ClienteVisual {
 
     public ClienteSordo(String[] args) {
-        super(Rol.SORDO, args, "SORDO · Guía al Ciego con la voz");
+        super(Rol.SORDO, args, "SORDO · Mira el dial y guía al Ciego con la voz", new PanelDial());
         conectar();
     }
 
     @Override
     protected void recibir(String tipo, String datos) {
         if (Protocolo.BOARD.equals(tipo)) {
-            cuadricula.setDatos(datos);
+            panel.setDatos(datos);
         } else {
             recibirComun(tipo, datos);
         }

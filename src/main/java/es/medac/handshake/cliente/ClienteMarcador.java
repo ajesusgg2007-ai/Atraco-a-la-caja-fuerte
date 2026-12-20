@@ -49,7 +49,7 @@ public class ClienteMarcador extends ClienteBase {
             return false;
         }
     };
-    private String tematica = "Demo";
+    private String tematica = "CajaFuerte";
 
     public ClienteMarcador(String[] args) {
         super(Rol.MARCADOR, args);
