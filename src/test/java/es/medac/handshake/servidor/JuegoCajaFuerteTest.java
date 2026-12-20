@@ -1,5 +1,6 @@
 package es.medac.handshake.servidor;
 
+import es.medac.handshake.comun.Ajustes;
 import es.medac.handshake.servidor.Juego.Resultado;
 import org.junit.jupiter.api.Test;
 
@@ -10,6 +11,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class JuegoCajaFuerteTest {
+
+    private static final int CIFRAS = Ajustes.POR_DEFECTO.cifras();
 
     private final JuegoCajaFuerte juego = new JuegoCajaFuerte(new Random(42));
 
@@ -44,11 +47,11 @@ class JuegoCajaFuerteTest {
 
     @Test
     void cuatroAciertosAbrenLaCaja() {
-        for (int i = 0; i < JuegoCajaFuerte.LONGITUD - 1; i++) {
+        for (int i = 0; i < CIFRAS - 1; i++) {
             girarHasta(cifra(i));
             assertEquals(Resultado.ACIERTO, juego.aplicarAccion("PRESS"));
         }
-        girarHasta(cifra(JuegoCajaFuerte.LONGITUD - 1));
+        girarHasta(cifra(CIFRAS - 1));
         assertEquals(Resultado.VICTORIA, juego.aplicarAccion("PRESS"));
         assertEquals(Resultado.NADA, juego.aplicarAccion("PRESS"));
     }
@@ -85,6 +88,19 @@ class JuegoCajaFuerteTest {
         assertEquals(4, juego.tablero().split(";").length);
         assertFalse(juego.tablero().contains(juego.objetivo()));
         // El objetivo es solo el código: 4 cifras, sin separadores ni progreso.
-        assertTrue(juego.objetivo().matches("\\d{" + JuegoCajaFuerte.LONGITUD + "}"));
+        assertTrue(juego.objetivo().matches("\\d{" + CIFRAS + "}"));
+    }
+
+    @Test
+    void ajustarCambiaElNumeroDeCifras() {
+        juego.ajustar(new Ajustes(120, 6, 15));
+        assertTrue(juego.objetivo().matches("\\d{6}"));
+        assertEquals("6", juego.tablero().split(";")[2]);
+        for (int i = 0; i < 5; i++) {
+            girarHasta(cifra(i));
+            assertEquals(Resultado.ACIERTO, juego.aplicarAccion("PRESS"));
+        }
+        girarHasta(cifra(5));
+        assertEquals(Resultado.VICTORIA, juego.aplicarAccion("PRESS"));
     }
 }
