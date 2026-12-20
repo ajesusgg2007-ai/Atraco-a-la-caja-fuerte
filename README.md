@@ -1,7 +1,6 @@
 # HANDSHAKE · proyecto base
 
 > **Tres jugadores. Un protocolo. Ninguno puede hacerlo solo.**
-> Proyecto base para la actividad del **Interciclo (23/12/2026)** de *Programación de Servicios y Procesos*, 2.º DAM · MEDAC / Davante Sevilla Este.
 
 En TCP, una conexión no existe hasta que se completa el *three-way handshake* (SYN → SYN-ACK → ACK). En HANDSHAKE pasa lo mismo: tres jugadores con información incompleta solo ganan si se coordinan.
 
@@ -15,15 +14,6 @@ Además hay un cuarto programa, el **MARCADOR**, que maneja vuestro grupo: regis
 
 ---
 
-## ⚠️ Este proyecto es opcional
-
-Podéis usarlo como punto de partida, cambiarlo entero o empezar de cero **en el lenguaje y el IDE que queráis** (Java, Python, Kotlin, C#, JavaScript, Godot…). Lo único que tiene que cumplir vuestro juego está en el enunciado de la tarea:
-
-- arquitectura **cliente-servidor**: un servidor y un cliente por rol, en ordenadores distintos;
-- la **asimetría de información la impone el servidor** (el Mudo nunca recibe el tablero, el Sordo nunca recibe el objetivo);
-- los resultados de cada equipo visitante se guardan en una **base de datos** y se muestra un **podio de los 5 mejores tiempos**.
-
----
 
 ## 1. Qué hay que tener instalado
 
@@ -31,15 +21,7 @@ Podéis usarlo como punto de partida, cambiarlo entero o empezar de cero **en el
 - **IntelliJ IDEA** (Community vale). Maven ya viene integrado.
 - Nada más: la base de datos es **SQLite**, un fichero (`podio.db`) que se crea solo.
 
-## 2. Primeros pasos
 
-1. Pulsa **Use this template → Create a new repository** (arriba a la derecha en GitHub) para tener **vuestro propio repositorio**. Uno por grupo, público.
-2. Clónalo en IntelliJ: *File → New → Project from Version Control*.
-3. Espera a que IntelliJ importe el proyecto Maven (descarga el driver de SQLite).
-4. Arriba a la derecha, en el desplegable de configuraciones, elige **Partida local completa** y pulsa ▶.
-   Se abren el servidor y las cuatro ventanas en tu ordenador.
-5. En el **Marcador**, escribe un nombre de equipo, elige ciclo y pulsa **Empezar partida**.
-6. Haz clic en la **ventana negra (Ciego)** y juega con las **flechas** y **ESPACIO**.
 
 ### El juego de ejemplo: «Secuencia secreta»
 
@@ -51,12 +33,12 @@ Cuadrícula de 5×5 con 4 casillas secretas numeradas.
 
 Está para que veáis el sistema funcionando. Vuestro trabajo es sustituirlo por vuestra temática.
 
-## 3. Jugar en red (lo que haréis el día 23)
+## 2. Jugar en red 
 
 Necesitáis los ordenadores **en la misma red** (un router o el hotspot de un móvil; las Wi-Fi de invitados suelen bloquear la conexión entre equipos).
 
 1. En el ordenador servidor, lanza **1 Servidor**. En la consola aparecen sus IPs, por ejemplo `192.168.1.34`.
-2. En cada ordenador cliente, edita la configuración (*Edit Configurations…*) del rol que le toca y cambia `localhost` por esa IP en *Program arguments*: `192.168.1.34 5000`.
+2. En cada ordenador cliente, edita la configuración  del rol que le toca y cambia `localhost` por esa IP en *Program arguments*: `192.168.1.34 5000`.
 3. Lanza cada cliente en su ordenador.
 
 Sin IntelliJ (con el jar):
@@ -176,7 +158,6 @@ CREATE TABLE resultados (
 
 Para ver los datos: en IntelliJ Ultimate, panel *Database → + → Data Source → SQLite* y elige `podio.db`. En Community, [DB Browser for SQLite](https://sqlitebrowser.org/).
 
-**Al final del Interciclo**, pulsad **Exportar podio (CSV)** en el Marcador y entregad el fichero al profesor: con los CSV de todas las mesas se anuncian los ganadores de cada temática.
 
 ## 9. Problemas frecuentes
 
@@ -189,15 +170,5 @@ Para ver los datos: en IntelliJ Ultimate, panel *Database → + → Data Source 
 | El Ciego no responde a las teclas | Haz clic en la ventana negra para darle el foco. |
 | IntelliJ marca en rojo el `import` de SQLite | Recarga Maven: botón *Reload All Maven Projects*. |
 
-## 10. Lista de comprobación antes del 23
 
-- [ ] Una partida completa en red con 3 ordenadores distintos.
-- [ ] El Mudo nunca ve el tablero y el Sordo nunca ve el objetivo.
-- [ ] El tiempo se agota y la partida termina en derrota.
-- [ ] *Nueva partida* funciona sin reiniciar el servidor.
-- [ ] El podio guarda los resultados y se exporta a CSV.
-- [ ] El README de vuestro repositorio explica vuestra temática, reglas, protocolo y diagrama de estados.
 
----
-
-*IA: como en las prácticas del módulo, solo a través del NotebookLM que comparte el profesor.*
