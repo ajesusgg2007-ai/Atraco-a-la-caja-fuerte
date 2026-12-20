@@ -59,6 +59,8 @@ public class Podio {
             ORDER BY segundos ASC, errores ASC, id ASC
             LIMIT 5""";
 
+    private static final String VACIAR = "DELETE FROM resultados WHERE tematica = ?";
+
     private final String url;
 
     public Podio(String rutaFichero) throws SQLException {
@@ -80,6 +82,15 @@ public class Podio {
             ps.setInt(6, victoria ? 1 : 0);
             ps.setString(7, LocalDateTime.now().format(DateTimeFormatter.ISO_LOCAL_DATE_TIME));
             ps.executeUpdate();
+        }
+    }
+
+    /** Borra todos los resultados de la temática. Devuelve cuántas filas se han borrado. */
+    public synchronized int vaciar(String tematica) throws SQLException {
+        try (Connection con = DriverManager.getConnection(url);
+             PreparedStatement ps = con.prepareStatement(VACIAR)) {
+            ps.setString(1, tematica);
+            return ps.executeUpdate();
         }
     }
 

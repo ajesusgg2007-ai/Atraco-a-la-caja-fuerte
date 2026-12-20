@@ -1,5 +1,6 @@
 package es.medac.handshake.servidor;
 
+import es.medac.handshake.comun.Ajustes;
 import es.medac.handshake.comun.Protocolo;
 import es.medac.handshake.comun.Protocolo.Rol;
 
@@ -22,26 +23,25 @@ public class Partida {
 
     public enum Estado {ESPERANDO_JUGADORES, LISTOS, EN_JUEGO, PAUSA, VICTORIA, DERROTA}
 
-    private static final int PENALIZACION_SEGUNDOS = 10;
-
     private final Juego juego;
     private final String tematica;
-    private final int duracion;
     private final Podio podio;
     private final Map<Rol, ManejadorCliente> clientes = new EnumMap<>(Rol.class);
 
+    private Ajustes ajustes;
     private Estado estado = Estado.ESPERANDO_JUGADORES;
     private int restante;
     private int errores;
     private String equipo = "";
     private String ciclo = "";
 
-    public Partida(Juego juego, String tematica, int duracionSegundos, Podio podio) {
+    public Partida(Juego juego, String tematica, Ajustes ajustes, Podio podio) {
         this.juego = juego;
         this.tematica = tematica;
-        this.duracion = duracionSegundos;
-        this.restante = duracionSegundos;
+        this.ajustes = ajustes;
+        this.restante = ajustes.segundos();
         this.podio = podio;
+        juego.ajustar(ajustes);
     }
 
     // ------------------------------------------------------------------ conexiones
@@ -58,6 +58,7 @@ public class Partida {
         if (rol == Rol.MARCADOR) {
             cliente.enviar(Protocolo.THEME + " " + tematica);
             cliente.enviar(Protocolo.STATE + " " + estado);
+            cliente.enviar(Protocolo.CONFIG + " " + ajustes.aTexto());
             cliente.enviar(Protocolo.WAIT + " " + jugadoresConectados() + "/3");
             enviarPodio();
             return null;
@@ -116,9 +117,56 @@ public class Partida {
                     reiniciar();
                 }
                 break;
+            case Protocolo.CONFIG:
+                if (rol != Rol.MARCADOR) {
+                    enviarA(rol, Protocolo.ERROR + " Solo el MARCADOR puede cambiar los ajustes");
+                } else if (hayPartidaEnCurso()) {
+                    enviarA(rol, Protocolo.ERROR + " No se pueden cambiar los ajustes durante una partida");
+                } else {
+                    configurar(datos);
+                }
+                break;
+            case Protocolo.CLEAR:
+                if (rol != Rol.MARCADOR) {
+                    enviarA(rol, Protocolo.ERROR + " Solo el MARCADOR puede vaciar el podio");
+                } else if (hayPartidaEnCurso()) {
+                    enviarA(rol, Protocolo.ERROR + " No se puede vaciar el podio durante una partida");
+                } else {
+                    vaciarPodio();
+                }
+                break;
             default:
                 enviarA(rol, Protocolo.ERROR + " Mensaje desconocido: " + tipo);
         }
+    }
+
+    private boolean hayPartidaEnCurso() {
+        return estado == Estado.EN_JUEGO || estado == Estado.PAUSA;
+    }
+
+    private void configurar(String datos) {
+        try {
+            ajustes = Ajustes.desde(datos);
+        } catch (IllegalArgumentException e) {
+            enviarA(Rol.MARCADOR, Protocolo.ERROR + " " + e.getMessage());
+            return;
+        }
+        juego.ajustar(ajustes);
+        restante = ajustes.segundos();
+        log("Nuevos ajustes: " + ajustes.segundos() + " s, " + ajustes.cifras() + " cifras, -"
+                + ajustes.penalizacion() + " s por error");
+        enviarA(Rol.MARCADOR, Protocolo.CONFIG + " " + ajustes.aTexto());
+    }
+
+    private void vaciarPodio() {
+        try {
+            int borrados = podio.vaciar(tematica);
+            log("Podio vaciado: " + borrados + " resultados borrados");
+        } catch (SQLException e) {
+            enviarA(Rol.MARCADOR, Protocolo.ERROR + " No se pudo vaciar el podio: " + e.getMessage());
+            return;
+        }
+        enviarPodio();
     }
 
     private void empezar(String datos) {
@@ -134,10 +182,10 @@ public class Partida {
             return;
         }
         juego.reiniciar();
-        restante = duracion;
+        restante = ajustes.segundos();
         errores = 0;
         cambiarEstado(Estado.EN_JUEGO);
-        difundir(Protocolo.STARTED + " " + duracion);
+        difundir(Protocolo.STARTED + " " + ajustes.segundos());
         enviarInformacionDeRol(Rol.MUDO);
         enviarInformacionDeRol(Rol.SORDO);
         log("Empieza la partida del equipo " + equipo + " (" + ciclo + ")");
@@ -151,7 +199,7 @@ public class Partida {
                 break;
             case FALLO:
                 errores++;
-                restante -= PENALIZACION_SEGUNDOS;
+                restante -= ajustes.penalizacion();
                 enviarA(Rol.CIEGO, Protocolo.FEEDBACK + " FAIL");
                 difundir(Protocolo.TIME + " " + Math.max(restante, 0));
                 break;
@@ -172,7 +220,7 @@ public class Partida {
             log("Partida abortada por el marcador (no se guarda)");
         }
         estado = Estado.ESPERANDO_JUGADORES;
-        restante = duracion;
+        restante = ajustes.segundos();
         juego.reiniciar();
         actualizarEspera();
     }
@@ -192,7 +240,7 @@ public class Partida {
     }
 
     private void terminar(boolean victoria) {
-        int empleados = duracion - Math.max(restante, 0);
+        int empleados = ajustes.segundos() - Math.max(restante, 0);
         cambiarEstado(victoria ? Estado.VICTORIA : Estado.DERROTA);
         difundir(Protocolo.END + " " + (victoria ? "WIN" : "LOSE") + " " + empleados);
         try {

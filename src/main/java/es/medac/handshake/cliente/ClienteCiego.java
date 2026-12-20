@@ -16,12 +16,12 @@ import java.awt.event.KeyEvent;
 
 /**
  * CIEGO: el único que actúa, pero no ve nada. Pantalla en negro.
- * Flechas = mover · ESPACIO = activar. Suena un pitido en cada acierto y dos en cada fallo.
+ * ←/→ = girar el dial · ESPACIO = pulsar el número. Suena un pitido en cada acierto y dos en cada fallo.
  */
 public class ClienteCiego extends ClienteBase {
 
     private final JPanel negro = new JPanel(new BorderLayout());
-    private final JLabel aviso = new JLabel("CIEGO · usa las flechas y ESPACIO", SwingConstants.CENTER);
+    private final JLabel aviso = new JLabel("CIEGO · ←/→ girar el dial · ESPACIO pulsar", SwingConstants.CENTER);
 
     public ClienteCiego(String[] args) {
         super(Rol.CIEGO, args);
@@ -51,13 +51,9 @@ public class ClienteCiego extends ClienteBase {
         SwingUtilities.invokeLater(negro::requestFocusInWindow);
     }
 
-    /** Teclas -> órdenes. Ampliadlo con las de vuestra temática (R para rotar, 1-6 para piezas...). */
+    /** Teclas -> órdenes del dial: girar a izquierda/derecha y pulsar. */
     private static String ordenDe(int tecla) {
         switch (tecla) {
-            case KeyEvent.VK_UP:
-                return "UP";
-            case KeyEvent.VK_DOWN:
-                return "DOWN";
             case KeyEvent.VK_LEFT:
                 return "LEFT";
             case KeyEvent.VK_RIGHT:
@@ -81,7 +77,7 @@ public class ClienteCiego extends ClienteBase {
         } else if (Protocolo.END.equals(tipo)) {
             aviso.setText(datos.startsWith("WIN") ? "¡Conseguido!" : "Se acabó el tiempo");
         } else if (Protocolo.STARTED.equals(tipo)) {
-            aviso.setText("CIEGO · usa las flechas y ESPACIO");
+            aviso.setText("CIEGO · ←/→ girar el dial · ESPACIO pulsar");
         }
         negro.requestFocusInWindow();
     }

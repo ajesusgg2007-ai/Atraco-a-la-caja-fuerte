@@ -1,101 +1,89 @@
-# HANDSHAKE · proyecto base
+# HANDSHAKE · Atraco a la caja fuerte
 
-> **Tres jugadores. Un protocolo. Ninguno puede hacerlo solo.**
+> **Tres ladrones. Un dial. Cuatro cifras. Ninguno puede abrirla solo.**
 
-En TCP, una conexión no existe hasta que se completa el *three-way handshake* (SYN → SYN-ACK → ACK). En HANDSHAKE pasa lo mismo: tres jugadores con información incompleta solo ganan si se coordinan.
+En TCP, una conexión no existe hasta que se completa el *three-way handshake* (SYN → SYN-ACK → ACK). Aquí pasa lo mismo: la caja solo se abre si los tres jugadores se coordinan.
+
+## 1. Integrantes y roles
+
+| Integrante | Papel en el grupo |
+| --- | --- |
+| Nombre 1 | _p. ej. servidor y lógica del juego_ |
+| Nombre 2 | _p. ej. clientes y paneles_ |
+| Nombre 3 | _p. ej. README, pruebas y montaje de la mesa_ |
+
+## 2. Temática: atraco a la caja fuerte
+
+Cada partida genera un **código secreto de 4 cifras (0–9)** (por defecto; se puede cambiar en *Ajustes*) y coloca el dial en una posición al azar. La dificultad es **asequible**: un solo dial de 10 números, el progreso nunca se pierde y girar no penaliza.
 
 | Rol | En la mesa | En el juego |
 | --- | --- | --- |
-| **CIEGO** | No mira ninguna pantalla. Habla y oye. | Es el único que **actúa** (teclado). Su pantalla está en negro. |
-| **SORDO** | Lleva cascos con música. Ve y habla. | **Ve el tablero**, pero no conoce el objetivo. Guía al Ciego con la voz. |
-| **MUDO** | No puede hablar. Ve y oye. | **Conoce el objetivo**, pero no ve el tablero. Se lo explica al Sordo con gestos. |
+| **CIEGO** | Antifaz o biombo. Habla y oye. | Es el único que actúa: **← / →** giran el dial una posición (del 9 se pasa al 0) y **ESPACIO** pulsa el número que marca. Su pantalla está en negro. Oye **un pitido** al acertar una cifra y **dos** al fallar. |
+| **SORDO** | Orejeras. Ve y habla. | Ve el **dial** (el número que marca la aguja), **las manos** del Ciego (lo último que hizo: ↺ gira a la izquierda, ↻ a la derecha, pulsa ✓ o pulsa ✗) y **4 luces** con las cifras ya metidas. **No conoce el código.** |
+| **MUDO** | No puede hablar. Ve y oye. | Ve **solo el código** en grande. Se lo explica al Sordo **con los dedos**. **No ve el dial ni el progreso**, pero oye al Sordo y al Ciego. |
 
-Además hay un cuarto programa, el **MARCADOR**, que maneja vuestro grupo: registra a cada equipo visitante, lanza las partidas y muestra el **podio con los 5 mejores tiempos**, que se guarda en una base de datos.
+**Reglas**
+- Hay que meter las 4 cifras **en orden**.
+- Pulsar un número equivocado es un **error**: **−10 s** del reloj (por defecto). Las cifras ya metidas se conservan.
+- Con la 4.ª cifra correcta, **la caja se abre: victoria**. Si el reloj llega a 0, **derrota**.
+- Podio: los **5 mejores tiempos** (solo victorias). A igual tiempo, gana quien tenga **menos errores**.
 
----
+### Ajustes de partida (desde el Marcador)
 
+El botón **Ajustes…** del Marcador cambia, **entre partidas** y sin reiniciar el servidor:
 
-## 1. Qué hay que tener instalado
+| Ajuste | Por defecto | Rango |
+| --- | --- | --- |
+| Duración | 180 s | 30–600 s |
+| Cifras del código | 4 | 3–6 |
+| Penalización por error | 10 s | 0–60 s |
 
-- **JDK 17** o superior.
-- **IntelliJ IDEA** (Community vale). Maven ya viene integrado.
-- Nada más: la base de datos es **SQLite**, un fichero (`podio.db`) que se crea solo.
+El servidor valida los valores y los aplica desde la siguiente partida. Durante una partida (o en pausa), *Ajustes* y *Vaciar podio* están bloqueados. **Fijad los ajustes antes de las partidas oficiales y pulsad *Vaciar podio*** para borrar las pruebas: si se cambian a mitad del día, los tiempos del podio dejan de ser comparables.
 
+## 3. Reglas de mesa
 
+- **Montaje:** PC 1 = servidor + Ciego + Marcador (con el podio a la vista del público) · PC 2 = Sordo · PC 3 = Mudo.
+- **Ciego:** antifaz o biombo de cartón delante de su pantalla. Solo toca ← → y ESPACIO.
+- **Sordo:** orejeras de protección acústica, o cascos con cancelación y ruido blanco a **volumen moderado** (nunca música muy alta). No puede mirar la pantalla del Mudo.
+- **Mudo:** prohibido hablar, susurrar, señalar teclas o escribir. Solo gestos con las manos. No puede mirar la pantalla del Sordo.
+- Las pantallas del Sordo y del Mudo se colocan de forma que **ninguno vea la del otro**.
+- **Higiene:** limpiar las orejeras con toallitas, o cambiar las fundas desechables, entre equipo y equipo.
+- Un miembro del grupo maneja el **Marcador**: registra al equipo (nombre y ciclo), pulsa *Empezar* y, al acabar, *Nueva partida*.
 
-### El juego de ejemplo: «Secuencia secreta»
+## 4. Cómo lanzarlo
 
-Cuadrícula de 5×5 con 4 casillas secretas numeradas.
+Hace falta **JDK 17 o superior** e **IntelliJ IDEA** (Community vale, ya trae Maven).
 
-- El **Mudo** ve dónde están y en qué orden.
-- El **Sordo** ve la cuadrícula, el cursor del Ciego (azul) y las casillas ya activadas (verde).
-- El **Ciego** mueve el cursor y activa con ESPACIO. Si activa la casilla que no toca, **pierde 10 segundos**.
+### En un solo ordenador (para probar)
+1. Abre el proyecto en IntelliJ y espera a que importe Maven.
+2. En el desplegable de configuraciones elige **Partida local completa** y pulsa ▶. Se abren el servidor y las 4 ventanas.
+3. En el **Marcador** escribe el equipo, elige ciclo y pulsa **Empezar partida**.
+4. Haz clic en la **ventana negra (Ciego)** para darle el foco y juega con ← → y ESPACIO.
 
-Está para que veáis el sistema funcionando. Vuestro trabajo es sustituirlo por vuestra temática.
+### En red (el día 23): IP y puerto configurables
+Todos los ordenadores tienen que estar **en la misma red**. Lo mejor es un router o el hotspot de un móvil, porque las Wi-Fi de invitados suelen bloquear la conexión entre equipos.
 
-## 2. Jugar en red 
+1. En el PC 1 lanza **1 Servidor**. La consola muestra sus IPs, p. ej. `192.168.1.34`.
+2. En el PC 2 (Sordo) y el PC 3 (Mudo), en *Edit Configurations… → Program arguments*, cambia `localhost 5000` por `IP_DEL_SERVIDOR PUERTO`, p. ej. `192.168.1.34 5000`.
+3. Lanza cada cliente en su ordenador. En el PC 1 lanza también el Ciego y el Marcador (con `localhost`).
 
-Necesitáis los ordenadores **en la misma red** (un router o el hotspot de un móvil; las Wi-Fi de invitados suelen bloquear la conexión entre equipos).
-
-1. En el ordenador servidor, lanza **1 Servidor**. En la consola aparecen sus IPs, por ejemplo `192.168.1.34`.
-2. En cada ordenador cliente, edita la configuración  del rol que le toca y cambia `localhost` por esa IP en *Program arguments*: `192.168.1.34 5000`.
-3. Lanza cada cliente en su ordenador.
-
-Sin IntelliJ (con el jar):
+Con el jar, sin IntelliJ:
 
 ```bash
-mvn package                       # genera target/handshake.jar
-java -cp target/handshake.jar es.medac.handshake.servidor.Servidor 5000 Cocina 240 podio.db
-java -cp target/handshake.jar es.medac.handshake.cliente.ClienteCiego 192.168.1.34 5000
-java -cp target/handshake.jar es.medac.handshake.cliente.ClienteSordo 192.168.1.34 5000
-java -cp target/handshake.jar es.medac.handshake.cliente.ClienteMudo 192.168.1.34 5000
-java -cp target/handshake.jar es.medac.handshake.cliente.ClienteMarcador 192.168.1.34 5000
+mvn package    # compila, pasa los tests y genera target/handshake.jar
+java -cp target/handshake.jar es.medac.handshake.servidor.Servidor 5000 CajaFuerte 180 podio.db
+java -cp target/handshake.jar es.medac.handshake.cliente.ClienteCiego     localhost    5000
+java -cp target/handshake.jar es.medac.handshake.cliente.ClienteMarcador  localhost    5000
+java -cp target/handshake.jar es.medac.handshake.cliente.ClienteSordo     192.168.1.34 5000
+java -cp target/handshake.jar es.medac.handshake.cliente.ClienteMudo      192.168.1.34 5000
 ```
 
-Argumentos del servidor: `puerto temática segundos ficheroBD` (todos opcionales).
+- Servidor: `puerto temática segundos ficheroBD`. Todos son opcionales; por defecto `5000 CajaFuerte 180 podio.db`. Los segundos son la duración inicial; luego se cambia desde *Ajustes* en el Marcador.
+- Clientes: `ipServidor puerto`. Por defecto `localhost 5000`.
 
-## 4. Estructura del proyecto
+## 5. Protocolo
 
-```
-src/main/java/es/medac/handshake/
-├── comun/
-│   ├── Protocolo.java          Mensajes y utilidades compartidas
-│   └── Conexion.java           Conexión TCP de los clientes (envía y escucha líneas)
-├── servidor/
-│   ├── Servidor.java           main: abre el ServerSocket y lanza el temporizador
-│   ├── ManejadorCliente.java   Un hilo por cliente conectado
-│   ├── Partida.java            Estado de la partida y reglas comunes (¡aquí vive la asimetría!)
-│   ├── Podio.java              Base de datos SQLite y top 5
-│   ├── Juego.java              ← INTERFAZ que implementa cada temática
-│   └── JuegoDemo.java          Juego de ejemplo
-└── cliente/
-    ├── ClienteBase.java        Ventana común: conectar, presentarse, recibir mensajes
-    ├── ClienteVisual.java      Parte común del Sordo y del Mudo (reloj + cuadrícula)
-    ├── PanelCuadricula.java    Dibuja una cuadrícula a partir de texto
-    ├── ClienteCiego.java       Pantalla negra + teclado
-    ├── ClienteSordo.java       Pinta BOARD
-    ├── ClienteMudo.java        Pinta GOAL
-    └── ClienteMarcador.java    Registro de equipos, partidas y podio
-```
-
-## 5. Cómo crear vuestra temática
-
-1. **Diseñad antes de programar**: qué ve el Sordo, qué sabe el Mudo, qué teclas usa el Ciego y qué cuenta como error.
-2. Cread `servidor/JuegoCocina.java` (o la vuestra) que implemente `Juego`:
-   - `reiniciar()` prepara una partida nueva (objetivo aleatorio).
-   - `tablero()` devuelve **en una línea** lo que verá el Sordo.
-   - `objetivo()` devuelve **en una línea** lo que sabrá el Mudo.
-   - `aplicarAccion(orden)` aplica una orden del Ciego y devuelve `NADA`, `ACIERTO`, `FALLO` o `VICTORIA`.
-3. En `Servidor.crearJuego()` cambiad `new JuegoDemo()` por vuestro juego.
-4. En `ClienteCiego.ordenDe()` añadid las teclas que necesitéis (R para rotar, 1–6 para elegir pieza…).
-5. Si la cuadrícula se os queda corta, sustituid `PanelCuadricula` en el Sordo y el Mudo por vuestro propio panel (imágenes, colores, un dial…). El formato de `tablero()` y `objetivo()` lo decidís vosotros.
-6. Lanzad el servidor con vuestra temática como segundo argumento, para que el podio sea el vuestro.
-
-`Partida`, `ManejadorCliente`, `Podio` y el temporizador **no hace falta tocarlos**.
-
-## 6. Protocolo
-
-Mensajes de texto, **una línea por mensaje**: `TIPO datos`.
+TCP, mensajes de texto, **una línea por mensaje**: `TIPO datos`.
 
 | Dirección | Mensaje | Quién | Significado |
 | --- | --- | --- | --- |
@@ -103,45 +91,54 @@ Mensajes de texto, **una línea por mensaje**: `TIPO datos`.
 | S → C | `WELCOME <ROL>` / `ERROR <motivo>` | Todos | Aceptado o rechazado (p. ej. rol ocupado) |
 | S → C | `WAIT <n>/3` | Todos | Jugadores conectados |
 | S → C | `STATE <estado>` | Todos | Cambio de estado de la partida |
-| S → C | `THEME <temática>` | Marcador | Temática de esta mesa |
+| S → C | `THEME <temática>` | Marcador | Temática de esta mesa (`CajaFuerte`) |
 | C → S | `START <equipo>;<ciclo>` | Marcador | Registra al equipo visitante y empieza |
 | S → C | `STARTED <segundos>` | Todos | La partida ha empezado |
-| S → C | `TIME <segundos>` | Todos | Tiempo restante (cada segundo) |
-| C → S | `ACTION <orden>` | Ciego | Acción del Ciego (`UP`, `DOWN`, `LEFT`, `RIGHT`, `PRESS`…) |
-| S → C | `BOARD <tablero>` | **Solo Sordo** | Estado del tablero |
-| S → C | `GOAL <objetivo>` | **Solo Mudo** | Objetivo |
-| S → C | `FEEDBACK OK` / `FEEDBACK FAIL` | Solo Ciego | Para el pitido de acierto o fallo |
+| S → C | `TIME <segundos>` | Todos | Tiempo restante (cada segundo y tras cada error) |
+| C → S | `ACTION LEFT` / `ACTION RIGHT` | Solo Ciego | Gira el dial una posición |
+| C → S | `ACTION PRESS` | Solo Ciego | Pulsa el número que marca el dial |
+| S → C | `BOARD <dial>;<hechos>;<total>;<manos>` | **Solo Sordo** | Ej. `BOARD 7;2;4;IZQ`: el dial marca 7, hay 2 de 4 cifras metidas y lo último fue girar a la izquierda. `manos` ∈ `-`, `IZQ`, `DER`, `OK`, `FALLO` |
+| S → C | `GOAL <código>` | **Solo Mudo** | Ej. `GOAL 4821` |
+| S → C | `FEEDBACK OK` / `FEEDBACK FAIL` | Solo Ciego | Un pitido (acierto) o dos (fallo) |
 | S → C | `END WIN\|LOSE <segundos>` | Todos | Fin y tiempo empleado |
 | S → C | `PODIUM pos;equipo;ciclo;seg;err\|…` | Marcador | Los 5 mejores tiempos |
-| C → S | `RESTART` | Marcador | Nueva partida |
+| C → S | `RESTART` | Marcador | Nueva partida (nuevo código) sin reiniciar el servidor |
+| C → S | `CONFIG <seg>;<cifras>;<penalización>` | Marcador | Cambia los ajustes (solo fuera de partida). Ej. `CONFIG 240;5;15` |
+| S → C | `CONFIG <seg>;<cifras>;<penalización>` | Marcador | Ajustes vigentes: al conectarse y tras cada cambio |
+| C → S | `CLEAR` | Marcador | Vacía el podio de la temática (solo fuera de partida); el servidor responde con `PODIUM` |
 
-Podéis probar el servidor a mano, sin clientes, con `telnet localhost 5000` o `nc localhost 5000` y escribiendo `HELLO SORDO`.
+**Asimetría impuesta por el servidor:** `Partida` solo envía `BOARD` al socket del Sordo y `GOAL` al del Mudo. El código no viaja nunca hacia el Sordo ni hacia el Ciego, y el dial nunca viaja hacia el Mudo. El servidor también rechaza `ACTION` si no viene del Ciego, y `START`/`RESTART`/`CONFIG`/`CLEAR` si no vienen del Marcador.
 
-## 7. Diagrama de estados del servidor
+## 6. Diagrama de estados del servidor
 
 ```mermaid
 stateDiagram-v2
     [*] --> ESPERANDO_JUGADORES
     ESPERANDO_JUGADORES --> LISTOS: 3 jugadores conectados
     LISTOS --> ESPERANDO_JUGADORES: se va un jugador
-    LISTOS --> EN_JUEGO: START (marcador)
-    EN_JUEGO --> EN_JUEGO: ACTION / TIME
+    LISTOS --> EN_JUEGO: START equipo;ciclo (marcador)
+    EN_JUEGO --> EN_JUEGO: LEFT / RIGHT (gira el dial)
+    EN_JUEGO --> EN_JUEGO: PRESS correcto (cifra +1)
+    EN_JUEGO --> EN_JUEGO: PRESS incorrecto (−10 s)
     EN_JUEGO --> PAUSA: se cae un jugador
     PAUSA --> EN_JUEGO: vuelve el jugador
-    EN_JUEGO --> VICTORIA: objetivo completado
+    EN_JUEGO --> VICTORIA: 4.ª cifra correcta (caja abierta)
     EN_JUEGO --> DERROTA: el tiempo llega a 0
-    VICTORIA --> LISTOS: RESTART
-    DERROTA --> LISTOS: RESTART
+    VICTORIA --> LISTOS: RESTART (nuevo código)
+    DERROTA --> LISTOS: RESTART (nuevo código)
 ```
 
-Adaptadlo a vuestro juego (si tenéis fases, niveles, etc.) y dejadlo en **vuestro** README.
+## 7. ¿Por qué cliente-servidor y no peer-to-peer?
+
+El juego depende de que **cada jugador vea solo su parte**, y eso solo se puede garantizar si existe una única autoridad que tenga toda la información y decida qué recibe cada uno. En un modelo peer-to-peer, el código secreto y el estado del dial tendrían que estar en varios equipos o viajar entre ellos: cualquiera podría leerlo (con Wireshark o modificando su cliente) y la asimetría dependería de la buena fe de cada programa. Con cliente-servidor:
+- el servidor guarda el código, valida cada acción (solo el Ciego puede actuar) y envía a cada rol únicamente lo suyo
+- hay **un solo reloj** y **una sola base de datos**, así que no se pueden desincronizar ni duplicar resultados
+- cada cliente solo necesita conocer **una IP y un puerto**, en lugar de conectarse con todos los demás
 
 ## 8. Base de datos y podio
 
-- Fichero: `podio.db` (SQLite) en la carpeta desde la que se lanza el servidor. No se sube a GitHub (`.gitignore`).
-- Cada partida terminada se guarda, gane o pierda. **Solo las victorias entran en el podio.**
-- **Orden del podio:** menos tiempo primero; a igual tiempo, menos errores.
-- El tiempo empleado incluye las penalizaciones: cada error resta 10 s del reloj.
+- Fichero `podio.db` (SQLite) en la carpeta desde la que se lanza el servidor. Se crea solo y no se sube a GitHub.
+- Cada partida terminada se guarda, gane o pierda. **Solo las victorias entran en el podio**: menos tiempo primero y, a igual tiempo, menos errores. El tiempo incluye las penalizaciones.
 
 ```sql
 CREATE TABLE resultados (
@@ -156,19 +153,40 @@ CREATE TABLE resultados (
 );
 ```
 
-Para ver los datos: en IntelliJ Ultimate, panel *Database → + → Data Source → SQLite* y elige `podio.db`. En Community, [DB Browser for SQLite](https://sqlitebrowser.org/).
+**Vaciar podio** (Marcador): borra, tras confirmar, todos los resultados de la temática. No se puede deshacer.
 
 
-## 9. Problemas frecuentes
+## 9. Estructura del proyecto
+
+```
+src/main/java/es/medac/handshake/
+├── comun/       Protocolo.java (mensajes) · Ajustes.java (duración, cifras, penalización) · Conexion.java (TCP de los clientes)
+├── servidor/
+│   ├── Servidor.java           main: ServerSocket, temporizador, IPs
+│   ├── ManejadorCliente.java   Un hilo por cliente
+│   ├── Partida.java            Estados, reglas comunes y asimetría
+│   ├── Podio.java              SQLite y top 5
+│   ├── Juego.java              Interfaz de la temática
+│   └── JuegoCajaFuerte.java    ← nuestro juego: código, dial y aciertos/fallos
+└── cliente/
+    ├── ClienteBase.java        Ventana común: conectar y recibir
+    ├── ClienteVisual.java      Reloj + panel central (Sordo y Mudo)
+    ├── PanelDatos.java         Panel central genérico
+    ├── PanelDial.java          Sordo: dial, luces y manos
+    ├── PanelCodigo.java        Mudo: el código en grande
+    ├── ClienteCiego.java       Pantalla negra + ← → ESPACIO
+    ├── ClienteSordo.java / ClienteMudo.java
+    └── ClienteMarcador.java    Registro de equipos, partidas, podio y CSV
+src/test/java/.../JuegoCajaFuerteTest.java   Reglas del juego y asimetría
+```
+
+## 10. Problemas frecuentes
 
 | Problema | Solución |
 | --- | --- |
 | El cliente se queda en «Conectando…» | IP o puerto mal puestos, o no estáis en la misma red. Probad `ping` a la IP del servidor. |
 | Funciona en local pero no en red | Cortafuegos de Windows: la primera vez que arranca el servidor, permite el acceso a Java en redes privadas **y públicas**. |
 | `Address already in use` | Ya hay un servidor abierto. Ciérralo o usa otro puerto. |
-| «El rol X ya está ocupado» | Ese rol ya está conectado. Cada rol solo puede abrirse una vez. |
+| «El rol X ya está ocupado» | Cada rol solo puede abrirse una vez. |
 | El Ciego no responde a las teclas | Haz clic en la ventana negra para darle el foco. |
-| IntelliJ marca en rojo el `import` de SQLite | Recarga Maven: botón *Reload All Maven Projects*. |
-
-
-
+| IntelliJ marca en rojo el `import` de SQLite | *Reload All Maven Projects*. |

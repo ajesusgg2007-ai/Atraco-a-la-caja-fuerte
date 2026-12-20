@@ -11,14 +11,14 @@ import javax.swing.SwingUtilities;
 public class ClienteMudo extends ClienteVisual {
 
     public ClienteMudo(String[] args) {
-        super(Rol.MUDO, args, "MUDO · Explica el objetivo al Sordo con gestos");
+        super(Rol.MUDO, args, "MUDO · Explica el código al Sordo con gestos", new PanelCodigo());
         conectar();
     }
 
     @Override
     protected void recibir(String tipo, String datos) {
         if (Protocolo.GOAL.equals(tipo)) {
-            cuadricula.setDatos(datos);
+            panel.setDatos(datos);
         } else {
             recibirComun(tipo, datos);
         }

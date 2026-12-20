@@ -1,5 +1,6 @@
 package es.medac.handshake.servidor;
 
+import es.medac.handshake.comun.Ajustes;
 import es.medac.handshake.comun.Protocolo;
 
 import java.io.IOException;
@@ -14,7 +15,7 @@ import java.util.Collections;
  *
  * Argumentos (todos opcionales):
  *   1. puerto            (por defecto 5000)
- *   2. temática          (por defecto "Demo")
+ *   2. temática          (por defecto "CajaFuerte")
  *   3. duración en seg.  (por defecto 180)
  *   4. fichero de la BD  (por defecto podio.db)
  *
@@ -24,16 +25,18 @@ public class Servidor {
 
     /** Cambiad esta línea para usar vuestro juego en lugar del de ejemplo. */
     private static Juego crearJuego() {
-        return new JuegoDemo();
+        return new JuegoCajaFuerte();
     }
 
     public static void main(String[] args) throws Exception {
         int puerto = args.length > 0 ? Integer.parseInt(args[0]) : Protocolo.PUERTO_POR_DEFECTO;
-        String tematica = args.length > 1 ? args[1] : "Demo";
-        int duracion = args.length > 2 ? Integer.parseInt(args[2]) : 180;
+        String tematica = args.length > 1 ? args[1] : "CajaFuerte";
+        Ajustes ajustes = args.length > 2
+                ? new Ajustes(Integer.parseInt(args[2]), Ajustes.POR_DEFECTO.cifras(), Ajustes.POR_DEFECTO.penalizacion())
+                : Ajustes.POR_DEFECTO;
         String bd = args.length > 3 ? args[3] : "podio.db";
 
-        Partida partida = new Partida(crearJuego(), tematica, duracion, new Podio(bd));
+        Partida partida = new Partida(crearJuego(), tematica, ajustes, new Podio(bd));
 
         // La "banana": un hilo que avisa a la partida cada segundo
         Thread temporizador = new Thread(() -> {
@@ -50,7 +53,8 @@ public class Servidor {
         temporizador.start();
 
         try (ServerSocket servidor = new ServerSocket(puerto)) {
-            System.out.println("[servidor] HANDSHAKE · temática '" + tematica + "' · " + duracion + " s · BD " + bd);
+            System.out.println("[servidor] HANDSHAKE · temática '" + tematica + "' · " + ajustes.segundos() + " s · "
+                    + ajustes.cifras() + " cifras · -" + ajustes.penalizacion() + " s/error · BD " + bd);
             System.out.println("[servidor] Escuchando en el puerto " + puerto + ". IPs de este equipo:");
             mostrarIps();
             while (true) {
