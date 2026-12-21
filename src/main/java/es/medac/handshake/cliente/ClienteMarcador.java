@@ -55,7 +55,7 @@ public class ClienteMarcador extends ClienteBase {
             return false;
         }
     };
-    private String tematica = "CajaFuerte";
+    private String tematica = Protocolo.TEMATICA_ATRACO;
     private Ajustes ajustes = Ajustes.POR_DEFECTO;
 
     public ClienteMarcador(String[] args) {
@@ -87,13 +87,7 @@ public class ClienteMarcador extends ClienteBase {
         textos.add(estado);
         textos.add(resumenAjustes);
         pintarAjustes();
-        JPanel banda = new JPanel(new FlowLayout(FlowLayout.CENTER, 24, 6));
-        banda.setBackground(new Color(0x2B2F36));
-        for (Rol r : new Rol[]{Rol.CIEGO, Rol.SORDO, Rol.MUDO}) {
-            banda.add(Recursos.ficha(r, 120));
-        }
         JPanel cabecera = new JPanel(new BorderLayout());
-        cabecera.add(banda, BorderLayout.NORTH);
         cabecera.add(textos, BorderLayout.CENTER);
         cabecera.add(formulario, BorderLayout.SOUTH);
         add(cabecera, BorderLayout.NORTH);
@@ -120,7 +114,7 @@ public class ClienteMarcador extends ClienteBase {
         botonAjustes.addActionListener(e -> pedirAjustes());
         vaciar.addActionListener(e -> confirmarVaciado());
 
-        setSize(1100, 900);
+        setSize(1100, 750);
         setLocationRelativeTo(null);
         conectar();
     }

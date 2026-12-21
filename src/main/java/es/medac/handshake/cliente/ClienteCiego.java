@@ -25,8 +25,6 @@ public class ClienteCiego extends ClienteBase {
 
     private final JPanel negro = new JPanel(new BorderLayout());
     private final JLabel aviso = new JLabel(AYUDA_CAJA, SwingConstants.CENTER);
-    /** Retrato en la sala de espera; durante la partida la pantalla queda en negro total. */
-    private final JLabel retrato = new JLabel(Recursos.retrato(Rol.CIEGO, 300), SwingConstants.CENTER);
     private String ayuda = AYUDA_CAJA;
 
     public ClienteCiego(String[] args) {
@@ -34,7 +32,6 @@ public class ClienteCiego extends ClienteBase {
         negro.setBackground(Color.BLACK);
         aviso.setForeground(new Color(0x333333));
         aviso.setFont(FUENTE_NORMAL);
-        negro.add(retrato, BorderLayout.CENTER);
         negro.add(aviso, BorderLayout.SOUTH);
         add(negro, BorderLayout.CENTER);
         barraEstado().setForeground(new Color(0x555555));
@@ -89,11 +86,8 @@ public class ClienteCiego extends ClienteBase {
             aviso.setText(datos.startsWith("WIN") ? "¡Conseguido!" : "Se acabó el tiempo");
         } else if (Protocolo.STARTED.equals(tipo)) {
             aviso.setText(ayuda);
-            retrato.setVisible(false);
-        } else if (Protocolo.STATE.equals(tipo)) {
-            retrato.setVisible(!"EN_JUEGO".equals(datos));
         } else if (Protocolo.THEME.equals(tipo)) {
-            ayuda = Protocolo.TEMATICA_BOVEDA.equalsIgnoreCase(datos) ? AYUDA_BOVEDA : AYUDA_CAJA;
+            ayuda = Protocolo.tieneFases(datos) ? AYUDA_BOVEDA : AYUDA_CAJA;
             aviso.setText(ayuda);
         }
         negro.requestFocusInWindow();

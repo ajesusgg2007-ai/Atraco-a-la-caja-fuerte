@@ -36,10 +36,6 @@ public abstract class ClienteBase extends JFrame {
         this.host = args.length > 0 ? args[0] : "localhost";
         this.puerto = args.length > 1 ? Integer.parseInt(args[1]) : Protocolo.PUERTO_POR_DEFECTO;
 
-        javax.swing.ImageIcon icono = Recursos.retrato(rol, 64);
-        if (icono != null) {
-            setIconImage(icono.getImage());
-        }
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLayout(new BorderLayout());
         barraEstado.setFont(FUENTE_NORMAL);

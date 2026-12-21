@@ -40,19 +40,14 @@ public abstract class ClienteVisual extends ClienteBase {
         ayuda.setFont(FUENTE_NORMAL);
         ayuda.setForeground(Color.DARK_GRAY);
 
-        javax.swing.JPanel textos = new javax.swing.JPanel(new BorderLayout());
-        textos.add(reloj, BorderLayout.NORTH);
-        textos.add(mensaje, BorderLayout.CENTER);
-        textos.add(ayuda, BorderLayout.SOUTH);
-
-        javax.swing.JPanel arriba = new javax.swing.JPanel(new BorderLayout(10, 0));
-        arriba.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
-        arriba.add(Recursos.ficha(rol, 110), BorderLayout.WEST);
-        arriba.add(textos, BorderLayout.CENTER);
+        javax.swing.JPanel arriba = new javax.swing.JPanel(new BorderLayout());
+        arriba.add(reloj, BorderLayout.NORTH);
+        arriba.add(mensaje, BorderLayout.CENTER);
+        arriba.add(ayuda, BorderLayout.SOUTH);
         add(arriba, BorderLayout.NORTH);
         add(panel, BorderLayout.CENTER);
 
-        setSize(680, 820);
+        setSize(640, 760);
         setLocationRelativeTo(null);
     }
 
@@ -61,7 +56,7 @@ public abstract class ClienteVisual extends ClienteBase {
         switch (tipo) {
             case Protocolo.THEME:
                 setTitle("HANDSHAKE · " + getRol() + " · " + datos);
-                ayuda.setText(Protocolo.TEMATICA_BOVEDA.equalsIgnoreCase(datos) ? instruccionesBoveda : instrucciones);
+                ayuda.setText(Protocolo.tieneFases(datos) ? instruccionesBoveda : instrucciones);
                 break;
             case Protocolo.WAIT:
                 mensaje.setText("Jugadores conectados: " + datos);
