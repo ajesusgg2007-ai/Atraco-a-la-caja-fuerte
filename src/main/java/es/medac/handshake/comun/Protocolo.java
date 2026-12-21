@@ -10,6 +10,9 @@ public final class Protocolo {
 
     public static final int PUERTO_POR_DEFECTO = 5000;
 
+    /** Temática del atraco en 3 fases (cables, dial, cerrojos). Cualquier otra usa la caja fuerte simple. */
+    public static final String TEMATICA_BOVEDA = "Boveda";
+
     /** Roles posibles. Los tres primeros son los jugadores; MARCADOR lo maneja el grupo en la mesa. */
     public enum Rol {
         CIEGO, SORDO, MUDO, MARCADOR;
@@ -32,7 +35,7 @@ public final class Protocolo {
     public static final String ERROR = "ERROR";       // ERROR <motivo>
     public static final String WAIT = "WAIT";         // WAIT <n>/3
     public static final String STATE = "STATE";       // STATE <estado de la partida>
-    public static final String THEME = "THEME";       // THEME <temática>        (solo MARCADOR)
+    public static final String THEME = "THEME";       // THEME <temática>        (a todos, al conectar)
     public static final String STARTED = "STARTED";   // STARTED <segundos>
     public static final String TIME = "TIME";         // TIME <segundos restantes>
     public static final String BOARD = "BOARD";       // BOARD <tablero>         (solo SORDO)

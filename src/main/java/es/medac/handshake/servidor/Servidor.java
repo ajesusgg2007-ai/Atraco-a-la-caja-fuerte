@@ -15,7 +15,7 @@ import java.util.Collections;
  *
  * Argumentos (todos opcionales):
  *   1. puerto            (por defecto 5000)
- *   2. temática          (por defecto "CajaFuerte")
+ *   2. temática          (por defecto "CajaFuerte"; "Boveda" = atraco en 3 fases)
  *   3. duración en seg.  (por defecto 180)
  *   4. fichero de la BD  (por defecto podio.db)
  *
@@ -23,8 +23,11 @@ import java.util.Collections;
  */
 public class Servidor {
 
-    /** Cambiad esta línea para usar vuestro juego en lugar del de ejemplo. */
-    private static Juego crearJuego() {
+    /** Elige el juego según la temática: "Boveda" (3 fases) o, por defecto, la caja fuerte simple. */
+    private static Juego crearJuego(String tematica) {
+        if (Protocolo.TEMATICA_BOVEDA.equalsIgnoreCase(tematica)) {
+            return new JuegoBoveda();
+        }
         return new JuegoCajaFuerte();
     }
 
@@ -36,7 +39,7 @@ public class Servidor {
                 : Ajustes.POR_DEFECTO;
         String bd = args.length > 3 ? args[3] : "podio.db";
 
-        Partida partida = new Partida(crearJuego(), tematica, ajustes, new Podio(bd));
+        Partida partida = new Partida(crearJuego(tematica), tematica, ajustes, new Podio(bd));
 
         // La "banana": un hilo que avisa a la partida cada segundo
         Thread temporizador = new Thread(() -> {
