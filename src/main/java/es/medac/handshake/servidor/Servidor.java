@@ -15,7 +15,7 @@ import java.util.Collections;
  *
  * Argumentos (todos opcionales):
  *   1. puerto            (por defecto 5000)
- *   2. temática          (por defecto "CajaFuerte"; "Boveda" = atraco en 3 fases)
+ *   2. temática          (por defecto "Atraco" = caja fuerte y luego bóveda; también "CajaFuerte" o "Boveda" sueltas)
  *   3. duración en seg.  (por defecto 180)
  *   4. fichero de la BD  (por defecto podio.db)
  *
@@ -23,17 +23,20 @@ import java.util.Collections;
  */
 public class Servidor {
 
-    /** Elige el juego según la temática: "Boveda" (3 fases) o, por defecto, la caja fuerte simple. */
+    /** Elige el juego según la temática: "CajaFuerte", "Boveda" o, por defecto, "Atraco" (las dos seguidas). */
     private static Juego crearJuego(String tematica) {
+        if (Protocolo.TEMATICA_CAJA.equalsIgnoreCase(tematica)) {
+            return new JuegoCajaFuerte();
+        }
         if (Protocolo.TEMATICA_BOVEDA.equalsIgnoreCase(tematica)) {
             return new JuegoBoveda();
         }
-        return new JuegoCajaFuerte();
+        return new JuegoEncadenado(new JuegoCajaFuerte(), new JuegoBoveda());
     }
 
     public static void main(String[] args) throws Exception {
         int puerto = args.length > 0 ? Integer.parseInt(args[0]) : Protocolo.PUERTO_POR_DEFECTO;
-        String tematica = args.length > 1 ? args[1] : "CajaFuerte";
+        String tematica = args.length > 1 ? args[1] : Protocolo.TEMATICA_ATRACO;
         Ajustes ajustes = args.length > 2
                 ? new Ajustes(Integer.parseInt(args[2]), Ajustes.POR_DEFECTO.cifras(), Ajustes.POR_DEFECTO.penalizacion())
                 : Ajustes.POR_DEFECTO;

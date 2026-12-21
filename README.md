@@ -28,9 +28,13 @@ Cada partida genera un **código secreto de 4 cifras (0–9)** (por defecto; se 
 - Con la 4.ª cifra correcta, **la caja se abre: victoria**. Si el reloj llega a 0, **derrota**.
 - Podio: los **5 mejores tiempos** (solo victorias). A igual tiempo, gana quien tenga **menos errores**.
 
-### Modo difícil: «La Bóveda» (temática `Boveda`)
+### El atraco completo: caja fuerte → bóveda (temática `Atraco`, por defecto)
 
-Si el servidor se lanza con la temática `Boveda`, el atraco tiene **3 fases seguidas**, con los mismos roles:
+Por defecto el servidor encadena los dos minijuegos en **una sola partida**: al abrir la caja fuerte empieza en el acto la bóveda, con el mismo reloj. Solo se gana al abrir la bóveda, y el podio guarda un único tiempo (con los errores de las dos). Con las temáticas `CajaFuerte` o `Boveda` se juega solo uno de los dos.
+
+### La bóveda
+
+La bóveda tiene **3 fases seguidas**, con los mismos roles:
 
 | Fase | Sordo ve | Mudo ve | Ciego hace |
 | --- | --- | --- | --- |
@@ -38,11 +42,9 @@ Si el servidor se lanza con la temática `Boveda`, el atraco tiene **3 fases seg
 | **2 · Dial** | El dial de siempre | El código de siempre | Igual que la caja fuerte normal |
 | **3 · Cerrojos** | 4 pestillos (arriba/abajo) y cuál tiene seleccionado | El **patrón** que deben formar (p. ej. ▲▼▼▲) | **← / →** elegir · **↑ / ↓** mover · **ESPACIO** girar el volante. Patrón correcto = **victoria**; incorrecto = error |
 
-El Ciego oye un pitido por cada cable bien cortado o cifra acertada, y el Mudo ve al momento el objetivo de la fase nueva. Los *Ajustes* (duración, cifras del dial y penalización) se aplican igual. El podio es independiente del de `CajaFuerte`.
+El Ciego oye un pitido por cada cable bien cortado o cifra acertada, y el Mudo ve al momento el objetivo de la fase nueva. Los *Ajustes* (duración, cifras del dial y penalización) se aplican igual. Cada temática (`Atraco`, `CajaFuerte`, `Boveda`) tiene su propio podio.
 
-Lanzarlo: `java -cp target/handshake.jar es.medac.handshake.servidor.Servidor 5000 Boveda 300 podio.db` (o cambiar `CajaFuerte` por `Boveda` en la configuración *1 Servidor* de IntelliJ). Se recomiendan unos 300 s.
-
-> Las fotos de los personajes (`src/main/resources/assets`) llevan marca de agua de bancos de imágenes: valen para clase, pero si el repositorio se hace público conviene cambiarlas por imágenes con licencia o dibujos propios (mismo nombre de fichero, no hay que tocar código).
+Lanzarlo: `java -cp target/handshake.jar es.medac.handshake.servidor.Servidor 5000 Atraco 360 podio.db` (o `CajaFuerte` / `Boveda` para jugar solo uno). Para el atraco completo se recomiendan unos 360 s.
 
 ### Ajustes de partida (desde el Marcador)
 
@@ -87,14 +89,14 @@ Con el jar, sin IntelliJ:
 
 ```bash
 mvn package    # compila, pasa los tests y genera target/handshake.jar
-java -cp target/handshake.jar es.medac.handshake.servidor.Servidor 5000 CajaFuerte 180 podio.db
+java -cp target/handshake.jar es.medac.handshake.servidor.Servidor 5000 Atraco 360 podio.db
 java -cp target/handshake.jar es.medac.handshake.cliente.ClienteCiego     localhost    5000
 java -cp target/handshake.jar es.medac.handshake.cliente.ClienteMarcador  localhost    5000
 java -cp target/handshake.jar es.medac.handshake.cliente.ClienteSordo     192.168.1.34 5000
 java -cp target/handshake.jar es.medac.handshake.cliente.ClienteMudo      192.168.1.34 5000
 ```
 
-- Servidor: `puerto temática segundos ficheroBD`. Todos son opcionales; por defecto `5000 CajaFuerte 180 podio.db`. Los segundos son la duración inicial; luego se cambia desde *Ajustes* en el Marcador.
+- Servidor: `puerto temática segundos ficheroBD`. Todos son opcionales; por defecto `5000 Atraco 180 podio.db`; temáticas: `Atraco` (las dos seguidas), `CajaFuerte` o `Boveda`. Los segundos son la duración inicial; luego se cambia desde *Ajustes* en el Marcador.
 - Clientes: `ipServidor puerto`. Por defecto `localhost 5000`.
 
 ## 5. Protocolo
@@ -107,7 +109,7 @@ TCP, mensajes de texto, **una línea por mensaje**: `TIPO datos`.
 | S → C | `WELCOME <ROL>` / `ERROR <motivo>` | Todos | Aceptado o rechazado (p. ej. rol ocupado) |
 | S → C | `WAIT <n>/3` | Todos | Jugadores conectados |
 | S → C | `STATE <estado>` | Todos | Cambio de estado de la partida |
-| S → C | `THEME <temática>` | Todos | Temática de esta mesa (`CajaFuerte` o `Boveda`): cada cliente elige textos y paneles |
+| S → C | `THEME <temática>` | Todos | Temática de esta mesa (`Atraco`, `CajaFuerte` o `Boveda`): cada cliente elige textos y paneles |
 | C → S | `START <equipo>;<ciclo>` | Marcador | Registra al equipo visitante y empieza |
 | S → C | `STARTED <segundos>` | Todos | La partida ha empezado |
 | S → C | `TIME <segundos>` | Todos | Tiempo restante (cada segundo y tras cada error) |
@@ -117,7 +119,7 @@ TCP, mensajes de texto, **una línea por mensaje**: `TIPO datos`.
 | S → C | `BOARD <dial>;<hechos>;<total>;<manos>` | **Solo Sordo** | Ej. `BOARD 7;2;4;IZQ`: el dial marca 7, hay 2 de 4 cifras metidas y lo último fue girar a la izquierda. `manos` ∈ `-`, `IZQ`, `DER`, `OK`, `FALLO` |
 | S → C | `GOAL <código>` | **Solo Mudo** | Ej. `GOAL 4821` |
 | S → C | `BOARD <FASE>\|…` | **Solo Sordo** | Bóveda. Ej. `BOARD CABLES\|2\|ROJO,AZUL*,…\|OK` (cursor, cables con `*` = cortado, manos) · `BOARD DIAL\|7;2;4;IZQ` · `BOARD CERROJOS\|1\|UDDU\|-` |
-| S → C | `GOAL <FASE>\|…` | **Solo Mudo** | Bóveda. Ej. `GOAL CABLES\|ROJO,BLANCO,VERDE` · `GOAL DIAL\|4821` · `GOAL CERROJOS\|UUDU`. Se reenvía en cada cambio de fase |
+| S → C | `GOAL <FASE>\|…` | **Solo Mudo** | Bóveda. Ej. `GOAL CABLES\|ROJO,BLANCO,VERDE` · `GOAL DIAL\|4821` · `GOAL CERROJOS\|UUDU`. Se reenvía en cada cambio de fase (y al pasar de la caja a la bóveda en `Atraco`) |
 | S → C | `FEEDBACK OK` / `FEEDBACK FAIL` | Solo Ciego | Un pitido (acierto) o dos (fallo) |
 | S → C | `END WIN\|LOSE <segundos>` | Todos | Fin y tiempo empleado |
 | S → C | `PODIUM pos;equipo;ciclo;seg;err\|…` | Marcador | Los 5 mejores tiempos |
@@ -187,7 +189,8 @@ src/main/java/es/medac/handshake/
 │   ├── Podio.java              SQLite y top 5
 │   ├── Juego.java              Interfaz de la temática
 │   ├── JuegoCajaFuerte.java    ← nuestro juego: código, dial y aciertos/fallos
-│   └── JuegoBoveda.java        ← modo difícil: cables → dial → cerrojos
+│   ├── JuegoBoveda.java        ← modo difícil: cables → dial → cerrojos
+│   └── JuegoEncadenado.java    ← «Atraco»: varios minijuegos en una partida
 └── cliente/
     ├── ClienteBase.java        Ventana común: conectar y recibir
     ├── ClienteVisual.java      Reloj + panel central (Sordo y Mudo)
@@ -196,13 +199,12 @@ src/main/java/es/medac/handshake/
     ├── PanelCodigo.java        Mudo: el código en grande
     ├── PanelBoveda.java        Sordo: cables / dial / cerrojos según la fase
     ├── PanelManual.java        Mudo: objetivo de cada fase
-    ├── Recursos.java           Retratos de los personajes (src/main/resources/assets)
     ├── ClienteCiego.java       Pantalla negra + ← → ↑ ↓ ESPACIO
     ├── ClienteSordo.java / ClienteMudo.java
     └── ClienteMarcador.java    Registro de equipos, partidas, podio y CSV
 src/test/java/.../JuegoCajaFuerteTest.java   Reglas del juego y asimetría
 src/test/java/.../JuegoBovedaTest.java       Fases de la Bóveda, fallos y asimetría
-src/main/resources/assets/                   ciego.jpg · sordo.jpg · mudo.png (van dentro del jar)
+src/test/java/.../JuegoEncadenadoTest.java   Paso de un minijuego al siguiente
 ```
 
 ## 10. Problemas frecuentes
