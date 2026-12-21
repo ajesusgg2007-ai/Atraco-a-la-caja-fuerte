@@ -16,18 +16,25 @@ import java.awt.event.KeyEvent;
 
 /**
  * CIEGO: el único que actúa, pero no ve nada. Pantalla en negro.
- * ←/→ = girar el dial · ESPACIO = pulsar el número. Suena un pitido en cada acierto y dos en cada fallo.
+ * ←/→ = girar el dial / elegir cable o pestillo · ↑/↓ = mover pestillo (Bóveda) · ESPACIO = pulsar/cortar/abrir. Suena un pitido en cada acierto y dos en cada fallo.
  */
 public class ClienteCiego extends ClienteBase {
 
+    private static final String AYUDA_CAJA = "CIEGO · ←/→ girar el dial · ESPACIO pulsar";
+    private static final String AYUDA_BOVEDA = "CIEGO · ←/→ elegir/girar · ↑/↓ pestillo · ESPACIO cortar/pulsar/abrir";
+
     private final JPanel negro = new JPanel(new BorderLayout());
-    private final JLabel aviso = new JLabel("CIEGO · ←/→ girar el dial · ESPACIO pulsar", SwingConstants.CENTER);
+    private final JLabel aviso = new JLabel(AYUDA_CAJA, SwingConstants.CENTER);
+    /** Retrato en la sala de espera; durante la partida la pantalla queda en negro total. */
+    private final JLabel retrato = new JLabel(Recursos.retrato(Rol.CIEGO, 300), SwingConstants.CENTER);
+    private String ayuda = AYUDA_CAJA;
 
     public ClienteCiego(String[] args) {
         super(Rol.CIEGO, args);
         negro.setBackground(Color.BLACK);
         aviso.setForeground(new Color(0x333333));
         aviso.setFont(FUENTE_NORMAL);
+        negro.add(retrato, BorderLayout.CENTER);
         negro.add(aviso, BorderLayout.SOUTH);
         add(negro, BorderLayout.CENTER);
         barraEstado().setForeground(new Color(0x555555));
@@ -58,6 +65,10 @@ public class ClienteCiego extends ClienteBase {
                 return "LEFT";
             case KeyEvent.VK_RIGHT:
                 return "RIGHT";
+            case KeyEvent.VK_UP:
+                return "UP";
+            case KeyEvent.VK_DOWN:
+                return "DOWN";
             case KeyEvent.VK_SPACE:
                 return "PRESS";
             default:
@@ -77,7 +88,13 @@ public class ClienteCiego extends ClienteBase {
         } else if (Protocolo.END.equals(tipo)) {
             aviso.setText(datos.startsWith("WIN") ? "¡Conseguido!" : "Se acabó el tiempo");
         } else if (Protocolo.STARTED.equals(tipo)) {
-            aviso.setText("CIEGO · ←/→ girar el dial · ESPACIO pulsar");
+            aviso.setText(ayuda);
+            retrato.setVisible(false);
+        } else if (Protocolo.STATE.equals(tipo)) {
+            retrato.setVisible(!"EN_JUEGO".equals(datos));
+        } else if (Protocolo.THEME.equals(tipo)) {
+            ayuda = Protocolo.TEMATICA_BOVEDA.equalsIgnoreCase(datos) ? AYUDA_BOVEDA : AYUDA_CAJA;
+            aviso.setText(ayuda);
         }
         negro.requestFocusInWindow();
     }

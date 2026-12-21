@@ -18,31 +18,51 @@ public abstract class ClienteVisual extends ClienteBase {
     protected final PanelDatos panel;
     private final JLabel reloj = new JLabel("--:--", SwingConstants.CENTER);
     private final JLabel mensaje = new JLabel("Esperando jugadores...", SwingConstants.CENTER);
+    private final JLabel ayuda = new JLabel("", SwingConstants.CENTER);
+    private final String instrucciones;
+    private final String instruccionesBoveda;
 
-    protected ClienteVisual(Rol rol, String[] args, String instrucciones, PanelDatos panel) {
+    /**
+     * @param instrucciones       texto de ayuda para la caja fuerte simple
+     * @param instruccionesBoveda texto de ayuda para la temática Bóveda
+     * @param panel               panel central; debe entender los tableros/objetivos de ambas temáticas
+     */
+    protected ClienteVisual(Rol rol, String[] args, String instrucciones, String instruccionesBoveda,
+                            PanelDatos panel) {
         super(rol, args);
         this.panel = panel;
+        this.instrucciones = instrucciones;
+        this.instruccionesBoveda = instruccionesBoveda;
         reloj.setFont(FUENTE_GRANDE);
         reloj.setBorder(BorderFactory.createEmptyBorder(10, 0, 0, 0));
         mensaje.setFont(FUENTE_NORMAL);
-        JLabel ayuda = new JLabel(instrucciones, SwingConstants.CENTER);
+        ayuda.setText(instrucciones);
         ayuda.setFont(FUENTE_NORMAL);
         ayuda.setForeground(Color.DARK_GRAY);
 
-        javax.swing.JPanel arriba = new javax.swing.JPanel(new BorderLayout());
-        arriba.add(reloj, BorderLayout.NORTH);
-        arriba.add(mensaje, BorderLayout.CENTER);
-        arriba.add(ayuda, BorderLayout.SOUTH);
+        javax.swing.JPanel textos = new javax.swing.JPanel(new BorderLayout());
+        textos.add(reloj, BorderLayout.NORTH);
+        textos.add(mensaje, BorderLayout.CENTER);
+        textos.add(ayuda, BorderLayout.SOUTH);
+
+        javax.swing.JPanel arriba = new javax.swing.JPanel(new BorderLayout(10, 0));
+        arriba.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
+        arriba.add(Recursos.ficha(rol, 110), BorderLayout.WEST);
+        arriba.add(textos, BorderLayout.CENTER);
         add(arriba, BorderLayout.NORTH);
         add(panel, BorderLayout.CENTER);
 
-        setSize(640, 760);
+        setSize(680, 820);
         setLocationRelativeTo(null);
     }
 
-    /** Mensajes comunes (tiempo, estado, fin). Las subclases tratan BOARD o GOAL. */
+    /** Mensajes comunes (temática, tiempo, estado, fin). Las subclases tratan BOARD o GOAL. */
     protected void recibirComun(String tipo, String datos) {
         switch (tipo) {
+            case Protocolo.THEME:
+                setTitle("HANDSHAKE · " + getRol() + " · " + datos);
+                ayuda.setText(Protocolo.TEMATICA_BOVEDA.equalsIgnoreCase(datos) ? instruccionesBoveda : instrucciones);
+                break;
             case Protocolo.WAIT:
                 mensaje.setText("Jugadores conectados: " + datos);
                 break;
