@@ -10,6 +10,18 @@ public final class Protocolo {
 
     public static final int PUERTO_POR_DEFECTO = 5000;
 
+    /** Solo la caja fuerte simple (un dial). */
+    public static final String TEMATICA_CAJA = "CajaFuerte";
+    /** Solo la bóveda en 3 fases (cables, dial, cerrojos). */
+    public static final String TEMATICA_BOVEDA = "Boveda";
+    /** Atraco completo (por defecto): la caja fuerte y, al abrirla, la bóveda, en una sola partida. */
+    public static final String TEMATICA_ATRACO = "Atraco";
+
+    /** true si en la temática el Ciego puede necesitar ↑/↓ (alguna fase de la bóveda). */
+    public static boolean tieneFases(String tematica) {
+        return TEMATICA_BOVEDA.equalsIgnoreCase(tematica) || TEMATICA_ATRACO.equalsIgnoreCase(tematica);
+    }
+
     /** Roles posibles. Los tres primeros son los jugadores; MARCADOR lo maneja el grupo en la mesa. */
     public enum Rol {
         CIEGO, SORDO, MUDO, MARCADOR;
@@ -32,7 +44,7 @@ public final class Protocolo {
     public static final String ERROR = "ERROR";       // ERROR <motivo>
     public static final String WAIT = "WAIT";         // WAIT <n>/3
     public static final String STATE = "STATE";       // STATE <estado de la partida>
-    public static final String THEME = "THEME";       // THEME <temática>        (solo MARCADOR)
+    public static final String THEME = "THEME";       // THEME <temática>        (a todos, al conectar)
     public static final String STARTED = "STARTED";   // STARTED <segundos>
     public static final String TIME = "TIME";         // TIME <segundos restantes>
     public static final String BOARD = "BOARD";       // BOARD <tablero>         (solo SORDO)

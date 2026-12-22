@@ -11,7 +11,8 @@ import javax.swing.SwingUtilities;
 public class ClienteMudo extends ClienteVisual {
 
     public ClienteMudo(String[] args) {
-        super(Rol.MUDO, args, "MUDO · Explica el código al Sordo con gestos", new PanelCodigo());
+        super(Rol.MUDO, args, "MUDO · Explica el código al Sordo con gestos",
+                "MUDO · Explica al Sordo con gestos cada fase del atraco", new PanelManual());
         conectar();
     }
 
