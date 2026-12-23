@@ -55,7 +55,7 @@ public class ClienteMarcador extends ClienteBase {
             return false;
         }
     };
-    private String tematica = "CajaFuerte";
+    private String tematica = Protocolo.TEMATICA_ATRACO;
     private Ajustes ajustes = Ajustes.POR_DEFECTO;
 
     public ClienteMarcador(String[] args) {

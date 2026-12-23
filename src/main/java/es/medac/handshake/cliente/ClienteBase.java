@@ -85,6 +85,10 @@ public abstract class ClienteBase extends JFrame {
         }
     }
 
+    protected Rol getRol() {
+        return rol;
+    }
+
     protected void mostrarEstado(String texto) {
         barraEstado.setText(texto);
     }

@@ -12,7 +12,8 @@ import javax.swing.SwingUtilities;
 public class ClienteSordo extends ClienteVisual {
 
     public ClienteSordo(String[] args) {
-        super(Rol.SORDO, args, "SORDO · Mira el dial y guía al Ciego con la voz", new PanelDial());
+        super(Rol.SORDO, args, "SORDO · Mira el dial y guía al Ciego con la voz",
+                "SORDO · Mira cables, dial y cerrojos y guía al Ciego con la voz", new PanelBoveda());
         conectar();
     }
 

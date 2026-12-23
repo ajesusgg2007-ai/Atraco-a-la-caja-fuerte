@@ -16,12 +16,16 @@ import java.awt.event.KeyEvent;
 
 /**
  * CIEGO: el único que actúa, pero no ve nada. Pantalla en negro.
- * ←/→ = girar el dial · ESPACIO = pulsar el número. Suena un pitido en cada acierto y dos en cada fallo.
+ * ←/→ = girar el dial / elegir cable o pestillo · ↑/↓ = mover pestillo (Bóveda) · ESPACIO = pulsar/cortar/abrir. Suena un pitido en cada acierto y dos en cada fallo.
  */
 public class ClienteCiego extends ClienteBase {
 
+    private static final String AYUDA_CAJA = "CIEGO · ←/→ girar el dial · ESPACIO pulsar";
+    private static final String AYUDA_BOVEDA = "CIEGO · ←/→ elegir/girar · ↑/↓ pestillo · ESPACIO cortar/pulsar/abrir";
+
     private final JPanel negro = new JPanel(new BorderLayout());
-    private final JLabel aviso = new JLabel("CIEGO · ←/→ girar el dial · ESPACIO pulsar", SwingConstants.CENTER);
+    private final JLabel aviso = new JLabel(AYUDA_CAJA, SwingConstants.CENTER);
+    private String ayuda = AYUDA_CAJA;
 
     public ClienteCiego(String[] args) {
         super(Rol.CIEGO, args);
@@ -58,6 +62,10 @@ public class ClienteCiego extends ClienteBase {
                 return "LEFT";
             case KeyEvent.VK_RIGHT:
                 return "RIGHT";
+            case KeyEvent.VK_UP:
+                return "UP";
+            case KeyEvent.VK_DOWN:
+                return "DOWN";
             case KeyEvent.VK_SPACE:
                 return "PRESS";
             default:
@@ -77,7 +85,10 @@ public class ClienteCiego extends ClienteBase {
         } else if (Protocolo.END.equals(tipo)) {
             aviso.setText(datos.startsWith("WIN") ? "¡Conseguido!" : "Se acabó el tiempo");
         } else if (Protocolo.STARTED.equals(tipo)) {
-            aviso.setText("CIEGO · ←/→ girar el dial · ESPACIO pulsar");
+            aviso.setText(ayuda);
+        } else if (Protocolo.THEME.equals(tipo)) {
+            ayuda = Protocolo.tieneFases(datos) ? AYUDA_BOVEDA : AYUDA_CAJA;
+            aviso.setText(ayuda);
         }
         negro.requestFocusInWindow();
     }

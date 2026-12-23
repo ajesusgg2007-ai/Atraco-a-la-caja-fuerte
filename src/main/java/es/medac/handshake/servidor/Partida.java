@@ -53,10 +53,10 @@ public class Partida {
         }
         clientes.put(rol, cliente);
         cliente.enviar(Protocolo.WELCOME + " " + rol);
+        cliente.enviar(Protocolo.THEME + " " + tematica); // todos: cada cliente elige sus paneles
         log(rol + " conectado");
 
         if (rol == Rol.MARCADOR) {
-            cliente.enviar(Protocolo.THEME + " " + tematica);
             cliente.enviar(Protocolo.STATE + " " + estado);
             cliente.enviar(Protocolo.CONFIG + " " + ajustes.aTexto());
             cliente.enviar(Protocolo.WAIT + " " + jugadoresConectados() + "/3");
@@ -192,6 +192,7 @@ public class Partida {
     }
 
     private void accion(String orden) {
+        String objetivoAntes = juego.objetivo();
         Juego.Resultado resultado = juego.aplicarAccion(orden);
         switch (resultado) {
             case ACIERTO:
@@ -207,6 +208,9 @@ public class Partida {
                 break;
         }
         enviarInformacionDeRol(Rol.SORDO);
+        if (!juego.objetivo().equals(objetivoAntes)) {
+            enviarInformacionDeRol(Rol.MUDO); // p. ej. la temática ha pasado de fase
+        }
         if (resultado == Juego.Resultado.VICTORIA) {
             enviarA(Rol.CIEGO, Protocolo.FEEDBACK + " OK");
             terminar(true);
